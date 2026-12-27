@@ -433,6 +433,8 @@ export const CAR_PRICES: Readonly<Record<string, number>> = {
   rss_mph_callahan_v8: 2_900_000,
   rss_mph_lanzo_v8_evo: 2_900_000,
   rss_mph_protech_p96_v8: 2_900_000,
+  rss_mpl_adonis_v12: 4_000_000,
+  rss_mpl_furiano_v6: 5_400_000,
 
   // Mod: urd.
   urd_akuma_axr006: 2_900_000,
@@ -447,6 +449,7 @@ export const CAR_PRICES: Readonly<Record<string, number>> = {
   urd_darche_egt_2020_sprint: 1_300_000,
   urd_darche_egt_2021_sprint: 1_300_000,
   urd_detroit_coyote_gt3: 650_000,
+  urd_detroit_coyote_gt3_evo: 650_000,
   urd_detroit_egt_2019: 1_300_000,
   urd_egt_am: 320_000,
   urd_egt_bayro: 425_000,
@@ -472,6 +475,7 @@ export const CAR_PRICES: Readonly<Record<string, number>> = {
   urd_loire07_21: 545_000,
   urd_maures_gtr_97: 8_750_000,
   urd_mercedes_clr_lm: 5_000_000,
+  urd_michigan_c06_gt3: 735_000,
   urd_michigan_egt: 1_400_000,
   urd_michigan_gtd: 415_000,
   urd_px1_aura: 3_000_000,

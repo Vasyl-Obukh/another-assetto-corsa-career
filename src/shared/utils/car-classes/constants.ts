@@ -433,6 +433,8 @@ export const SPEC_CARS: Readonly<Record<CarSpec, readonly string[]>> = {
     'rss_mph_callahan_v8',
     'rss_mph_lanzo_v8_evo',
     'rss_mph_protech_p96_v8',
+    'rss_mpl_adonis_v12',
+    'rss_mpl_furiano_v6',
   ],
   [CarSpec.LMH_YZD]: [
     'yzd_cadillac_v_lmdh',
@@ -605,7 +607,9 @@ export const SPEC_CARS: Readonly<Record<CarSpec, readonly string[]>> = {
     'urd_bayro_gt3_evo',
     'urd_darche_992_23',
     'urd_detroit_coyote_gt3',
+    'urd_detroit_coyote_gt3_evo',
     'urd_ferrucci_926t_gt3_v2',
+    'urd_michigan_c06_gt3',
     'urd_michigan_gtd',
     'urd_rekus_rcf_gt3',
   ],
