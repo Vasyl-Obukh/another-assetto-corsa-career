@@ -169,14 +169,14 @@ export const pursesOf = (
   const purses = new Map<string, Purse>();
 
   series.entries.forEach((entry) => {
-    const share = classShare(entry, rung);
+    const positions = entry.prizes?.positions ?? series.prizes?.positions;
+    const share = classShare(entry, rung, positions?.[0]);
     /**
      * A table as this class is paid it.
      * @param table The table as written
      * @returns The amounts, or undefined where there is no table
      */
     const paid = (table: readonly number[] | undefined) => table?.map((amount) => scaledPrize(amount * share, speed));
-    const positions = entry.prizes?.positions ?? series.prizes?.positions;
     const standings = entry.prizes?.standings ?? series.prizes?.standings;
     const prizes: PrizeMoney | undefined = positions || standings
       ? { positions: paid(positions), standings: paid(standings) }

@@ -2,14 +2,15 @@ import { useTranslation } from 'react-i18next';
 
 import { RuleScale } from './RuleScale.tsx';
 import { RuleSteps } from './RuleSteps.tsx';
-import { DEFAULT_ASSISTS } from '../../../../shared/constants';
+import { DEFAULT_ASSISTS, JUMP_START_PENALTIES } from '../../../../shared/constants';
 import type { Regulations } from '../../../../shared/types';
+import { readJumpStart } from '../../../../shared/utils/jump-start';
 import { RainChip } from '@/components';
 import { Badge } from '@/components/ui/badge.tsx';
 import { Card, CardContent } from '@/components/ui/card.tsx';
 import { useFormat, useKindTranslation } from '@/i18n';
 import { cn } from '@/lib/utils.ts';
-import { JUMP_START_CHOICES, TRACK_DEFAULT, TYRES_OUT_CHOICES } from '@/screens/championship-editor';
+import { TRACK_DEFAULT, TYRES_OUT_CHOICES } from '@/screens/championship-editor';
 import { REGULATIONS } from '@/screens/race';
 
 interface RulesSheetProps {
@@ -53,6 +54,7 @@ export const RulesSheet = ({
   const { formatNumber } = useFormat();
   const assists = regulations.assists ?? {};
   const blankets = assists.tyreBlankets;
+  const jumpStart = readJumpStart(regulations.jumpStartPenalty);
 
   const row = 'grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-3 border-t py-2 text-sm first:border-t-0';
 
@@ -103,12 +105,10 @@ export const RulesSheet = ({
           <div className={row}>
             <span className="font-medium">{plain('editor.regulations.jumpStartPenalty')}</span>
             <RuleSteps
-              options={JUMP_START_CHOICES}
-              value={regulations.jumpStartPenalty ?? 0}
-              unset={regulations.jumpStartPenalty === undefined}
-              labelOf={(seconds) => (seconds === 0
-                ? plain('editor.regulations.jumpStartNone')
-                : plain('editor.regulations.seconds', { value: formatNumber(seconds) }))}
+              options={JUMP_START_PENALTIES}
+              value={jumpStart ?? 'none'}
+              unset={jumpStart === undefined}
+              labelOf={(penalty) => plain(`editor.regulations.jumpStart.${penalty}`)}
             />
           </div>
           <div className={row}>

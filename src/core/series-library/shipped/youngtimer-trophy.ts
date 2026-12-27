@@ -140,7 +140,7 @@ export const YOUNGTIMER_TROPHY: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 1500,
   prizes: {

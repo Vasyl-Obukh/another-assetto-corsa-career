@@ -6,6 +6,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog.tsx';
 import { useKindTranslation } from '@/i18n';
+import { PINNED_DIALOG } from '@/lib/layout.ts';
 import { cn } from '@/lib/utils.ts';
 
 interface EditorDialogProps {
@@ -73,13 +74,8 @@ export const EditorDialog = ({
 
   return (
     <Dialog open onOpenChange={(next) => { if (!next) onCancel(); }}>
-      {/* Pinned from the top rather than centred, so a body that grows or
-          shrinks moves only the bottom edge and nothing above it shifts. */}
       <DialogContent
-        className={cn(
-          'top-[max(1rem,6dvh)] flex max-h-[calc(100dvh_-_max(1rem,6dvh)_-_1rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl',
-          className,
-        )}
+        className={cn(PINNED_DIALOG, 'gap-0 overflow-hidden p-0 sm:max-w-2xl', className)}
       >
         <form
           className="flex min-h-0 flex-1 flex-col"

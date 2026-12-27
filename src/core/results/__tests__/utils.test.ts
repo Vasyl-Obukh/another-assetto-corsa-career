@@ -4,9 +4,9 @@ import {
 import { stat } from 'node:fs/promises';
 
 
-import type { RaceOutSession } from '../../../shared/types/index.ts';
+import type { RaceOut, RaceOutLap, RaceOutSession } from '../../../shared/types/index.ts';
 import {
-  finishingOrder, isDistinctSubset, isPermutation, mtimeOf, sleepUntilEvent,
+  finishingOrder, isDistinctSubset, isPermutation, mtimeOf, sawThrough, sleepUntilEvent,
 } from '../utils.ts';
 
 jest.mock('node:fs/promises');
@@ -114,6 +114,88 @@ describe('core/results/utils', () => {
 
     it('keeps entry order between cars that did nothing to separate them', () => {
       expect(finishingOrder(race([]), 3)).toEqual([0, 1, 2]);
+    });
+  });
+
+  describe('sawThrough', () => {
+    const MINUTE = 60_000;
+
+    /**
+     * Laps of one car, one after another.
+     * @param car Its slot
+     * @param count How many
+     * @param over Whatever the test wants said differently
+     * @returns The laps, two minutes each
+     */
+    const laps = (car: number, count: number, over: Partial<RaceOutLap> = {}): RaceOutLap[] => (
+      Array.from({ length: count }, (_, lap) => ({
+        lap, car, sectors: [MINUTE, MINUTE], time: 2 * MINUTE, cuts: 0, tyre: 'SM', ...over,
+      }))
+    );
+
+    /**
+     * A result whose last session is the one given.
+     * @param type AC's session type
+     * @param driven Its laps
+     * @param duration Its length in minutes
+     * @returns The result
+     */
+    const result = (type: number, driven: RaceOutLap[], duration = 30): RaceOut => ({
+      sessions: [{ type, duration, laps: driven }],
+    } as unknown as RaceOut);
+
+    // The user closes the game mid-race and AC finishes it without them.
+    it('stands for a race however little of it was driven', () => {
+      expect(sawThrough(result(3, laps(1, 5, { tyre: '' }), 0), MINUTE)).toBe(true);
+      expect(sawThrough(result(3, [], 0), MINUTE)).toBe(true);
+    });
+
+    // Closing a qualifying early used to be recorded as having finished it.
+    it('does not stand for a practice or qualifying closed part-way, laps driven or not', () => {
+      expect(sawThrough(result(1, [...laps(0, 3), ...laps(1, 3)]), 8 * MINUTE)).toBe(false);
+      expect(sawThrough(result(2, [...laps(0, 3), ...laps(1, 3)]), 8 * MINUTE)).toBe(false);
+    });
+
+    it('stands once the clock has run out, for the lap each car was on', () => {
+      expect(sawThrough(result(2, laps(1, 13)), 31 * MINUTE)).toBe(true);
+    });
+
+    it('stands when skipped to the end, which leaves more driving than time has passed', () => {
+      expect(sawThrough(result(1, laps(1, 14)), 4 * MINUTE)).toBe(true);
+    });
+
+    it('stands for a session the player drove out after the other cars had stopped', () => {
+      expect(sawThrough(result(1, [...laps(0, 14), ...laps(1, 3)]), 32 * MINUTE)).toBe(true);
+    });
+
+    it('stands for a session with no clock, which could never run out', () => {
+      expect(sawThrough(result(1, laps(0, 1), 0), 5 * MINUTE)).toBe(true);
+    });
+
+    // Loading and pausing count towards the time passed.
+    it('does not take the time passed alone for the end while others are on track', () => {
+      expect(sawThrough(result(2, laps(1, 1), 5), 5.2 * MINUTE)).toBe(false);
+    });
+
+    it('does not take leaving a short session early for its end', () => {
+      expect(sawThrough(result(1, laps(1, 3), 10), 7 * MINUTE)).toBe(false);
+    });
+
+    it('counts an invalidated lap by its sectors', () => {
+      expect(sawThrough(result(1, laps(1, 14, { time: -1, cuts: 1 })), 4 * MINUTE)).toBe(true);
+    });
+
+    it('reads nothing off laps AC simulated once the player had left', () => {
+      expect(sawThrough(result(2, laps(1, 14, { tyre: '' })), 4 * MINUTE)).toBe(false);
+    });
+
+    it('goes by the time passed alone with nobody else on track', () => {
+      expect(sawThrough(result(1, laps(0, 5)), 12 * MINUTE)).toBe(false);
+      expect(sawThrough(result(1, laps(0, 5)), 30 * MINUTE)).toBe(true);
+    });
+
+    it('does not stand for a result with no session in it', () => {
+      expect(sawThrough({ sessions: [] } as unknown as RaceOut, 60 * MINUTE)).toBe(false);
     });
   });
 

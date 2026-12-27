@@ -1,4 +1,4 @@
-// The two measurements every screen shares. Both were copied per screen
+// The measurements screens share. The content widths were copied per screen
 // before, and both had drifted: seven screens held five different content
 // widths, and a select sized itself to its own longest option, so theme and
 // language ended up different widths beside each other.
@@ -36,3 +36,10 @@ export const BACK_TO_TOP_POSITION = 'fixed bottom-6 right-[max(1.5rem,calc((100v
  * and the button keeps to the corner, over the gutter.
  */
 export const WIDE_BACK_TO_TOP_POSITION = 'fixed bottom-6 right-6';
+
+/**
+ * A dialog pinned from the top rather than centred, so a body that grows or
+ * shrinks moves only the bottom edge and nothing above it shifts. Its body has to
+ * be the part that scrolls.
+ */
+export const PINNED_DIALOG = 'top-[max(1rem,6dvh)] flex max-h-[calc(100dvh_-_max(1rem,6dvh)_-_1rem)] translate-y-0 flex-col';

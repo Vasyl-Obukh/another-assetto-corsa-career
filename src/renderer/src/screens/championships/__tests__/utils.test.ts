@@ -268,7 +268,7 @@ describe('renderer/screens/championships/utils', () => {
 
     it('scales a historic purse to the rung it is raced from', () => {
       expect(pursesOf(series(championship, [entry('GT')]), 1, 5)).toEqual([
-        { prizes: { positions: [14, 7], standings: [140] }, classes: ['GT'] },
+        { prizes: { positions: [10_000, 5000], standings: [100_000] }, classes: ['GT'] },
       ]);
     });
   });

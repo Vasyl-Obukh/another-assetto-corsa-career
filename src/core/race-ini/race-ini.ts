@@ -13,6 +13,7 @@ import {
   DEFAULT_RACE_LAPS,
   DEFAULT_WEATHER_ID,
   GROOVE,
+  JUMP_START_CODE,
   RACE_INI_VERSION,
   TRACK_STATE,
 } from './constants.ts';
@@ -29,6 +30,7 @@ import { DEFAULT_AMBIENT } from '../../shared/constants/index.ts';
 import { AppError, appErrorInfo, isAppError } from '../../shared/errors/index.ts';
 import type { AppErrorInfo } from '../../shared/errors/index.ts';
 import type { Content, RaceDefinition, SessionDefinition } from '../../shared/types/index.ts';
+import { readJumpStart } from '../../shared/utils/jump-start/index.ts';
 import { writeIni } from '../ini/index.ts';
 import type { IniWritable } from '../ini/index.ts';
 
@@ -80,7 +82,7 @@ export const buildRaceIni = (race: RaceDefinition, content: Content): string => 
       // The car's own setup is never locked: AC's flag is written off.
       FIXED_SETUP: 0,
       PENALTIES: race.penalties === false ? 0 : 1,
-      JUMP_START_PENALTY: race.jumpStartPenalty ?? 0,
+      JUMP_START_PENALTY: JUMP_START_CODE[readJumpStart(race.jumpStartPenalty) ?? 'none'],
       RACE_LAPS: raceSession?.laps ?? 0,
       MODEL_CONFIG: '',
     },

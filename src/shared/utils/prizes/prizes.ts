@@ -6,7 +6,7 @@ import { FULL_FIELD } from './constants.ts';
 import type {
   Career, Championship, ClassEntry, Discipline, InvitationDraw, PrizeMoney, SeasonEntry,
 } from '../../types/index.ts';
-import { rungFee } from '../career-eligibility/index.ts';
+import { historicWin, rungFee } from '../career-eligibility/index.ts';
 
 /**
  * One of a class's prize tables: its own where it states that table, the
@@ -25,21 +25,37 @@ export const prizeTable = (
 );
 
 /**
+ * What a historic event's figures come to on the rung it is raced from: what
+ * that rung's fees are to its class's from a lower rung, and never so little
+ * that a win pays less than `historicWin` of the rung. Its purse and its entry
+ * fee both scale by it, so a fee stays the part of a win it was written as.
+ * @param tier The class's own rung, 1 being the top
+ * @param rung The rung the event is raced from
+ * @param winner What its table says winning pays, 0 where it says nothing
+ * @returns What to multiply the figures by
+ */
+export const historicScale = (tier: number, rung: number, winner: number): number => {
+  const scaled = rung > tier ? rungFee(rung) / rungFee(tier) : 1;
+  const raised = winner > 0 ? historicWin(Math.max(rung, tier)) / winner : 0;
+
+  return Math.max(scaled, raised);
+};
+
+/**
  * How much of what its tables say a class pays: all of it on a full grid and
  * in proportion to its field on a smaller one, so a place among three cars is
- * not paid as one among twenty - and a historic event raced from a rung below
- * its class's, what that rung's fees are to the class's, as a sponsor's
- * figures scale.
+ * not paid as one among twenty - and a historic event at its `historicScale`.
  * @param entry The class
  * @param rung The rung a historic event is raced from, 1 being the top -
  * absent for a championship
- * @returns The share, from 0 to 1
+ * @param winner What its table says winning pays, which only a historic event
+ * is held to - 0 where it says nothing
+ * @returns The share, above 1 for a historic event raised to its rung's win
  */
-export const classShare = (entry: Pick<ClassEntry, 'seats' | 'ladder'>, rung?: number): number => {
+export const classShare = (entry: Pick<ClassEntry, 'seats' | 'ladder'>, rung?: number, winner = 0): number => {
   const field = Math.min(1, entry.seats.length / FULL_FIELD);
-  const { tier } = entry.ladder;
 
-  return rung !== undefined && rung > tier ? field * (rungFee(rung) / rungFee(tier)) : field;
+  return rung === undefined ? field : field * historicScale(entry.ladder.tier, rung, winner);
 };
 
 /**
@@ -50,16 +66,16 @@ export const classShare = (entry: Pick<ClassEntry, 'seats' | 'ladder'>, rung?: n
  * @param entry The class entry's id
  * @param rung The rung a historic event is raced from - absent for a
  * championship
- * @returns The share, from 0 to 1
+ * @returns The share, above 1 for a historic event raised to its rung's win
  */
 export const purseShare = (
-  championship: Pick<Championship, 'entries'>,
+  championship: Pick<Championship, 'entries' | 'prizes'>,
   entry: string | null | undefined,
   rung?: number,
 ): number => {
   const held = championship.entries.find((one) => one.id === entry);
 
-  return held ? classShare(held, rung) : 1;
+  return held ? classShare(held, rung, prizeTable(championship, entry, 'positions')[0]) : 1;
 };
 
 /**

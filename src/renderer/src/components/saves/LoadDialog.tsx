@@ -12,7 +12,9 @@ import {
 } from '@/components/ui/dialog.tsx';
 import { usePreference } from '@/hooks';
 import type { SavesState } from '@/hooks';
+import { PINNED_DIALOG } from '@/lib/layout.ts';
 import { readOneOf } from '@/lib/stored-preference';
+import { cn } from '@/lib/utils.ts';
 
 interface LoadDialogProps {
   /**
@@ -46,7 +48,7 @@ export const LoadDialog = ({
 
   return (
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className={cn(PINNED_DIALOG, 'max-w-2xl')}>
         <DialogHeader className="flex-row flex-wrap items-center gap-3">
           <DialogTitle>{t('saves.loadTitle')}</DialogTitle>
           <DialogDescription className="sr-only">{t('saves.loadTitle')}</DialogDescription>
@@ -57,7 +59,7 @@ export const LoadDialog = ({
 
         {saves.error ? <ErrorCard error={saves.error} onDismiss={saves.dismissError} /> : null}
 
-        <div className="max-h-[60vh] overflow-y-auto rounded-lg border p-1">
+        <div className="min-h-0 overflow-y-auto rounded-lg border p-1">
           <SaveList
             saves={saves.saves}
             filter={filter}

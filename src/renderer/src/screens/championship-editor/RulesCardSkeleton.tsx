@@ -58,8 +58,7 @@ export const RulesCardSkeleton = () => {
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">{t('editor.regulations.jumpStartPenalty')}</span>
-          <Shimmer className="h-8.25 w-60 rounded-lg" />
-          <span className="text-xs text-muted-foreground">{t('editor.regulations.jumpStartPenaltyHint')}</span>
+          <Shimmer className="h-8.25 w-72 rounded-lg" />
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="text-sm font-medium">{t('editor.regulations.penalties')}</span>

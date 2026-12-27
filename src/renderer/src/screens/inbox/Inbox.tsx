@@ -19,10 +19,10 @@ import { SponsorNewsReader } from './SponsorNewsReader.tsx';
 import { SponsorReader } from './SponsorReader.tsx';
 import { TeamNewsReader } from './TeamNewsReader.tsx';
 import {
-  carModels, eventLink, folderOf, offerEdition, offerLink, pageNumber, runName,
+  carModels, eventLink, folderOf, invitationRung, offerEdition, offerLink, pageNumber, runName,
 } from './utils.ts';
 import type { MailAnswer, OfferPick } from '../../../../shared/types';
-import { entryFeeOf } from '../../../../shared/utils/entry-fees';
+import { historicFeeOf } from '../../../../shared/utils/entry-fees';
 import { useSlot } from '@/app';
 import { ConfirmDialog, ErrorCard, ScreenBody } from '@/components';
 import { Button } from '@/components/ui/button.tsx';
@@ -134,8 +134,8 @@ export const Inbox = () => {
     })
     : t('inbox.decline.title', { event: selected?.event?.name ?? '' });
   // What entering the class it offers costs without it.
-  const fee = selected?.event && selected.round
-    ? entryFeeOf(selected.event, selected.round.id, selected.mail.invitation?.entry ?? '')
+  const fee = selected?.event
+    ? historicFeeOf(selected.event, selected.mail.invitation?.entry ?? '', invitationRung(career, selected))
     : undefined;
   const declineBody = seat
     ? t(selected && selected.offers.length > 1 ? 'inbox.offers.decline.body' : 'inbox.offer.decline.body', { series: seat.seriesName })

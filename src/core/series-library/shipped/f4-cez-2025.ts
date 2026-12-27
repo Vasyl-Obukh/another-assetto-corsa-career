@@ -132,7 +132,7 @@ export const F4_CEZ_2025: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 2250,
   prizes: {

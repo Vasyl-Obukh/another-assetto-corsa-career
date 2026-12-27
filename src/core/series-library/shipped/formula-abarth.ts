@@ -136,7 +136,7 @@ export const FORMULA_ABARTH: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, slipstream: 1 },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 1200,
   prizes: {

@@ -124,7 +124,7 @@ export const AUSTRIAN_GP_1970: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 10000,
   prizes: {

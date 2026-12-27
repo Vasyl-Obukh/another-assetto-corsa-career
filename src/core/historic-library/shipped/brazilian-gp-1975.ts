@@ -118,7 +118,7 @@ export const BRAZILIAN_GP_1975: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 5500,
   prizes: {

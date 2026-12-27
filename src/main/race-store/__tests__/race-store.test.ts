@@ -6,13 +6,23 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 
+import { makeContent, makeRace } from '../../../core/race-ini/__tests__/fixtures.ts';
+import { waitForResults } from '../../../core/results/index.ts';
 import { purePlanFile } from '../../../core/weather-plan/index.ts';
-import type { AcPaths, EventState, LaunchRecord } from '../../../shared/types/index.ts';
+import type {
+  AcPaths, EventState, LaunchRecord, SessionDefinition,
+} from '../../../shared/types/index.ts';
 import { fakeContentStore, fakeSettingsStore } from '../../__tests__/fakes/index.ts';
 import { createRaceStore } from '../race-store.ts';
 import type { RaceStore } from '../race-store.ts';
 
 jest.mock('node:fs/promises');
+jest.mock('../../../core/launch/index.ts', () => ({
+  ...jest.requireActual<object>('../../../core/launch/index.ts'), launchUri: jest.fn(async () => {}),
+}));
+jest.mock('../../../core/results/index.ts', () => ({
+  ...jest.requireActual<object>('../../../core/results/index.ts'), waitForResults: jest.fn(),
+}));
 
 /**
  * The folder the store keeps its files in.
@@ -28,6 +38,19 @@ const OWNER = '00000000-0000-4000-8000-000000000001';
  * A career's results folder.
  */
 const CAREER_RESULTS = path.join('D:\\userData', 'careers', OWNER, 'results');
+
+/**
+ * An install, as probed.
+ */
+const PATHS: AcPaths = {
+  contentManager: 'D:\\cm\\Content Manager.exe',
+  acRoot: 'D:\\ac',
+  documents: 'D:\\docs\\Assetto Corsa',
+  content: 'D:\\ac\\content',
+  cfg: 'D:\\docs\\Assetto Corsa\\cfg',
+  out: 'D:\\docs\\Assetto Corsa\\out',
+  raceOut: 'D:\\docs\\Assetto Corsa\\out\\race_out.json',
+};
 
 /**
  * A record of one launch that has run.
@@ -146,25 +169,15 @@ describe('main/race-store', () => {
   });
 
   describe('use', () => {
-    const paths: AcPaths = {
-      contentManager: 'D:\\cm\\Content Manager.exe',
-      acRoot: 'D:\\ac',
-      documents: 'D:\\docs\\Assetto Corsa',
-      content: 'D:\\ac\\content',
-      cfg: 'D:\\docs\\Assetto Corsa\\cfg',
-      out: 'D:\\docs\\Assetto Corsa\\out',
-      raceOut: 'D:\\docs\\Assetto Corsa\\out\\race_out.json',
-    };
-
     it('takes out a weather plan a launch the app was closed during left installed', async () => {
       const store = await build();
-      const left = purePlanFile(paths.acRoot);
+      const left = purePlanFile(PATHS.acRoot);
       jest.mocked(readFile).mockImplementation((async (file: unknown) => {
         if (String(file) === left) return '{}';
         throw errno('ENOENT');
       }) as typeof readFile);
 
-      store.use(paths);
+      store.use(PATHS);
       await jest.runAllTimersAsync();
 
       expect(rm).toHaveBeenCalledWith(left, { force: true });
@@ -177,6 +190,49 @@ describe('main/race-store', () => {
       await jest.runAllTimersAsync();
 
       expect(rm).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('launch', () => {
+    /**
+     * Runs an event's first launch and lands what AC wrote for it at once.
+     * @param session The event's one session
+     * @param type AC's type for it
+     * @returns The store, the launch settled
+     */
+    const landed = async (session: SessionDefinition, type: number): Promise<RaceStore> => {
+      jest.mocked(waitForResults).mockResolvedValue({
+        track: 'test_track',
+        number_of_sessions: 1,
+        players: [{ name: 'Me', car: 'test_car', skin: '' }],
+        sessions: [{
+          event: 0, name: 'S', type, lapsCount: 0, duration: 30, laps: [], lapstotal: [0], bestLaps: [],
+        }],
+      });
+      const store = await createRaceStore('D:\\userData', fakeContentStore(makeContent()), fakeSettingsStore());
+      store.use(PATHS);
+      await store.load({ ...makeRace(), sessions: [session] }, []);
+      await store.launch();
+      await jest.runAllTimersAsync();
+
+      return store;
+    };
+
+    // Closing the game used to record the session, and a career saved over it.
+    it('records nothing of a practice closed part-way, which is still the next to run', async () => {
+      const store = await landed({ type: 'practice', minutes: 30 }, 1);
+
+      expect((await store.get()).status).toMatchObject({ phase: 'idle', left: true, failure: null });
+      expect(store.slot()).toBeNull();
+    });
+
+    // The result lands while the launch is still answering, which used to write
+    // the progress from before it back over it.
+    it('records a race however it was left', async () => {
+      const store = await landed({ type: 'race', laps: 5 }, 3);
+
+      expect((await store.get()).status).toMatchObject({ phase: 'idle', left: false, failure: null });
+      expect(store.slot()?.completed).toHaveLength(1);
     });
   });
 

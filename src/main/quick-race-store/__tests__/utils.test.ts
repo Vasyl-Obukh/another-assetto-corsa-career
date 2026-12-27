@@ -126,23 +126,30 @@ describe('main/quick-race-store/utils', () => {
 
   describe('phaseOf', () => {
     it('is setting up until a launch has run or gone out', () => {
-      expect(phaseOf(0, 3, false)).toBe('setup');
-      expect(phaseOf(0, null, false)).toBe('setup');
+      expect(phaseOf(0, 3, false, false)).toBe('setup');
+      expect(phaseOf(0, null, false, false)).toBe('setup');
     });
 
     it('is running part-way through, or while a launch is out', () => {
-      expect(phaseOf(1, 3, false)).toBe('running');
-      expect(phaseOf(0, 3, true)).toBe('running');
-      expect(phaseOf(3, 3, true)).toBe('running');
+      expect(phaseOf(1, 3, false, false)).toBe('running');
+      expect(phaseOf(0, 3, true, false)).toBe('running');
+      expect(phaseOf(3, 3, true, false)).toBe('running');
     });
 
     it('is finished once every launch it plans has run', () => {
-      expect(phaseOf(3, 3, false)).toBe('finished');
+      expect(phaseOf(3, 3, false, false)).toBe('finished');
+    });
+
+    // Practice used to finish and have to be started over before every run.
+    it('is always setting up for nothing but practice, except while a launch is out', () => {
+      expect(phaseOf(1, 1, false, true)).toBe('setup');
+      expect(phaseOf(1, 2, false, true)).toBe('setup');
+      expect(phaseOf(0, 1, true, true)).toBe('running');
     });
 
     // A race that no longer plans cannot be said to be finished, whatever ran.
     it('is still running when it cannot be planned', () => {
-      expect(phaseOf(3, null, false)).toBe('running');
+      expect(phaseOf(3, null, false, false)).toBe('running');
     });
   });
 

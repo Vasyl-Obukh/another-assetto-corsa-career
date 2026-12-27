@@ -142,7 +142,7 @@ export const BRANDS_HATCH_1998: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3000,
   prizes: {

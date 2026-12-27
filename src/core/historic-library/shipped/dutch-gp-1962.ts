@@ -123,7 +123,7 @@ export const DUTCH_GP_1962: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4000,
   prizes: {

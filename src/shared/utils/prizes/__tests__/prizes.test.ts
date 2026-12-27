@@ -4,7 +4,7 @@ import { DEFAULT_CAREER_SETTINGS } from '../../../constants/index.ts';
 import { Discipline } from '../../../types/index.ts';
 import type { Championship, ClassEntry } from '../../../types/index.ts';
 import {
-  classShare, eventRung, paidTable, prizeSpeed, prizeTable, purseRung, purseShare, scaledPrize,
+  classShare, eventRung, historicScale, paidTable, prizeSpeed, prizeTable, purseRung, purseShare, scaledPrize,
 } from '../prizes.ts';
 
 /**
@@ -67,6 +67,28 @@ describe('shared/utils/prizes', () => {
     });
   });
 
+  describe('historicScale', () => {
+    // A Rookie was paid less for a Grand Prix than for a Formula Abarth race.
+    it("raises a win to the least its rung pays, over what the rungs' fees come to", () => {
+      expect(45_000 * historicScale(1, 5, 45_000)).toBeCloseTo(10_000);
+      expect(45_000 * historicScale(1, 1, 45_000)).toBeCloseTo(125_000);
+    });
+
+    it('leaves a purse already above that at what the fees come to', () => {
+      expect(historicScale(1, 5, 1_000_000)).toBe(700 / 25_000);
+      expect(historicScale(1, 1, 200_000)).toBe(1);
+    });
+
+    it("pays a class below the career's rung as its own rung does", () => {
+      expect(14_000 * historicScale(3, 1, 14_000)).toBeCloseTo(55_000);
+    });
+
+    it("goes by the rungs' fees alone where winning pays nothing", () => {
+      expect(historicScale(1, 4, 0)).toBe(3000 / 25_000);
+      expect(historicScale(4, 1, 0)).toBe(1);
+    });
+  });
+
   describe('classShare', () => {
     it('pays a full grid, or more, its tables in full', () => {
       expect(classShare(classEntry({ seats: FULL }))).toBe(1);
@@ -100,6 +122,11 @@ describe('shared/utils/prizes', () => {
   });
 
   describe('purseShare', () => {
+    it("raises a historic win to its rung's, in proportion to the field", () => {
+      expect(purseShare(cup([classEntry({ seats: FULL })]), 'main', 5)).toBe(10);
+      expect(purseShare(cup([classEntry({ seats: FULL.slice(0, 6) })]), 'main', 5)).toBe(5);
+    });
+
     it('is the share of the class it names', () => {
       expect(purseShare(cup([classEntry({ seats: FULL.slice(0, 6) })]), 'main')).toBe(0.5);
     });
@@ -121,7 +148,7 @@ describe('shared/utils/prizes', () => {
     it('scales a historic purse to the rung it is raced from', () => {
       const championship = cup([classEntry({ seats: FULL, ladder: { discipline: Discipline.ROAD, tier: 1 } })]);
 
-      expect(paidTable(championship, 'main', 'positions', 2)).toEqual([400, 240]);
+      expect(paidTable(championship, 'main', 'positions', 2)).toEqual([75_000, 45_000]);
     });
 
     it('leaves a full grid raced on its own rung as written', () => {

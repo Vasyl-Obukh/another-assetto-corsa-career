@@ -1,14 +1,14 @@
 import { cn } from '@/lib/utils.ts';
 
-interface RuleStepsProps {
+interface RuleStepsProps<T extends string | number> {
   /**
    * Every choice the editor offers.
    */
-  options: readonly number[];
+  options: readonly T[];
   /**
    * The one the rules state, or the one an unset rule races at.
    */
-  value: number;
+  value: T;
   /**
    * Whether the rules leave it to Assetto Corsa, which lights the choice muted.
    */
@@ -18,17 +18,17 @@ interface RuleStepsProps {
    * @param option The choice
    * @returns Its label
    */
-  labelOf: (option: number) => string;
+  labelOf: (option: T) => string;
 }
 
 // The editor's choices for a rule, read-only, with the one in force lit - so a
 // rule reads the same where it is set and where it is looked up. Neutral on
-// purpose: a count of seconds or wheels is not one of a set any screen colours.
-export const RuleSteps = ({
+// purpose: a rule's options are not a set any screen colours.
+export const RuleSteps = <T extends string | number>({
   options, value, unset, labelOf,
-}: RuleStepsProps) => (
+}: RuleStepsProps<T>) => (
   <span className="inline-flex w-fit flex-wrap gap-0.5 rounded-lg bg-muted p-0.5">
-    {(options.includes(value) ? options : [...options, value].sort((a, b) => a - b)).map((option) => (
+    {(options.includes(value) ? options : [...options, value].sort((a, b) => (a < b ? -1 : 1))).map((option) => (
       <span
         key={option}
         className={cn(

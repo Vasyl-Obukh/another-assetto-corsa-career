@@ -136,7 +136,7 @@ export const GT3_SPRINT_SERIES: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, slipstream: 1 },
     penalties: true,
-    jumpStartPenalty: 15,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4500,
   prizes: {

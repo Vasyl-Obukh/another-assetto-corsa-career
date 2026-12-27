@@ -116,7 +116,7 @@ export const TROFEO_ABARTH_500_2009: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, slipstream: 1 },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 900,
   prizes: {

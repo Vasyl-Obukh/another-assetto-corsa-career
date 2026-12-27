@@ -87,6 +87,7 @@ export const LaunchArea = ({
       {status?.failure ? (
         <p className="text-sm text-destructive">{describe(status.failure)}</p>
       ) : null}
+      {status?.left ? <p className="text-sm text-muted-foreground">{t('race.launch.left')}</p> : null}
       {short ? (
         <div className="flex flex-col gap-0.5 rounded-md border border-destructive/35 bg-destructive/10 p-3 text-sm">
           <span className="font-semibold text-destructive">{t('event.money.short')}</span>

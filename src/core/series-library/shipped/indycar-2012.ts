@@ -166,7 +166,7 @@ export const INDYCAR_2012: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 15000,
   prizes: {

@@ -40,7 +40,7 @@ import {
 } from '../../core/event/index.ts';
 import { assistsPresetJson, buildRaceUri, launchUri } from '../../core/launch/index.ts';
 import { buildRaceIni, validateRace } from '../../core/race-ini/index.ts';
-import { archiveResults, waitForResults } from '../../core/results/index.ts';
+import { archiveResults, sawThrough, waitForResults } from '../../core/results/index.ts';
 import type { LaunchResult } from '../../core/season-scoring/index.ts';
 import { readWeatherFx, readWeatherFxController } from '../../core/weather/index.ts';
 import { installPlan, removePlans } from '../../core/weather-plan/index.ts';
@@ -105,7 +105,7 @@ export const createRaceStore = async (
   let owner = (await readJson<{ owner: string | null }>(ownerFile))?.owner ?? null;
   let paths: AcPaths | null = null;
   let status: RaceStatus = {
-    phase: 'idle', launchIndex: null, startedAt: null, scale: null, failure: null,
+    phase: 'idle', launchIndex: null, startedAt: null, scale: null, failure: null, left: false,
   };
   let watching: AbortController | null = null;
   // Held rather than re-read, and dropped when use() points us somewhere else.
@@ -236,8 +236,10 @@ export const createRaceStore = async (
     const installed = await content.content();
     const problems = validateRace(definition, installed);
     const plan = await planned(problems);
-    const current = reconciled(plan);
     const { defaultController, weatherFx } = await cspSetup();
+    // Nothing awaited from here to the write-back, or a result landing
+    // meanwhile would be written over.
+    const current = reconciled(plan);
 
     // A reconciliation that happened is a real change, so it is written back
     // rather than recomputed on every read.
@@ -358,16 +360,17 @@ export const createRaceStore = async (
   /**
    * Ends the launch in flight and tells everyone.
    * @param failure Why it ended badly, or null when it did not
+   * @param left Whether the game was closed before the session was over
    * @returns Resolves once listeners have been told
    */
-  const settle = async (failure: AppErrorInfo | null): Promise<void> => {
+  const settle = async (failure: AppErrorInfo | null, left = false): Promise<void> => {
     // Every ending goes through here, so this is where the planner's own
     // settings are given back.
     if (paths) await restorePlanners(paths.acRoot);
 
     watching = null;
     status = {
-      phase: 'idle', launchIndex: null, startedAt: null, scale: null, failure,
+      phase: 'idle', launchIndex: null, startedAt: null, scale: null, failure, left,
     };
     await emit();
   };
@@ -402,6 +405,14 @@ export const createRaceStore = async (
       await settle(new AppError('run.resultTimedOut', {
         hours: RESULT_TIMEOUT_MS / MS_PER_HOUR,
       }).toInfo());
+
+      return;
+    }
+
+    // A practice or qualifying closed part-way is as if it had never been
+    // started: nothing is archived, and the same launch is still the next one to run.
+    if (!sawThrough(raceOut, Date.now() - since)) {
+      await settle(null, true);
 
       return;
     }
@@ -565,6 +576,7 @@ export const createRaceStore = async (
         startedAt: new Date().toISOString(),
         scale,
         failure: null,
+        left: false,
       };
       await emit();
 

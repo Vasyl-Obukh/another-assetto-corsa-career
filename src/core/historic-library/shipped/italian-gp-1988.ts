@@ -135,7 +135,7 @@ export const ITALIAN_GP_1988: Championship = {
       tyreBlankets: true,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 10000,
   prizes: {

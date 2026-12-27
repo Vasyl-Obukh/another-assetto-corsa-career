@@ -116,7 +116,7 @@ export const A1_RING_1997: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4500,
   prizes: {

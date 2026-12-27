@@ -111,7 +111,7 @@ export const SPA_4_HOURS_1996: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4000,
   prizes: {

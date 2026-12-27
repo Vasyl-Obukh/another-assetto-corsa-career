@@ -667,10 +667,10 @@ describe('core/career-money', () => {
     describe('a historic event of a class a rung above the career', () => {
       const championship = { ...CUP, entries: [{ ...CUP.entries[0], ladder: { ...CUP.entries[0].ladder, tier: 1 } }] };
 
-      it('pays its purse at the fees of the rung it was entered from', () => {
+      it('pays its purse at the rung it was entered from', () => {
         const career = careerIn(finished({ championship, historic: true, rung: 5 }), { date: '2027-07-01' });
 
-        expect(owedPrizes(career).map((line) => line.amount)).toEqual([28]);
+        expect(owedPrizes(career).map((line) => line.amount)).toEqual([10_000]);
       });
 
       it('pays in full where the entry keeps no rung, as one made before purses were scaled', () => {

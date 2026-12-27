@@ -118,7 +118,7 @@ export const BRITISH_GP_1979: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 10000,
   prizes: {

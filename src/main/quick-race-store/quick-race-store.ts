@@ -27,7 +27,7 @@ import type {
   EventPlan, QuickRace, QuickRaceView, RaceDefinition, RaceSetup, RoundScore,
 } from '../../shared/types/index.ts';
 import { keptStep, withStrength } from '../../shared/utils/ai-figure/index.ts';
-import { newQuickRace } from '../../shared/utils/quick-race/index.ts';
+import { isOpenPractice, newQuickRace } from '../../shared/utils/quick-race/index.ts';
 import { eventSessions } from '../career-store/index.ts';
 import type { ClassStore } from '../class-store/index.ts';
 import type { ContentStore } from '../content-store/index.ts';
@@ -71,8 +71,9 @@ export const createQuickRaceStore = async (
   const timers = new Map<string, NodeJS.Timeout>();
   const writes = new Map<string, Promise<void>>();
   // Scoring reads every launch's archive, so a score is kept until the race
-  // runs another launch.
-  const scores = new Map<string, { count: number; score: RoundScore }>();
+  // runs another launch - told by when its last one landed, since practice run
+  // again has as many launches as before.
+  const scores = new Map<string, { of: string; score: RoundScore }>();
 
   /**
    * Writes one race's file.
@@ -167,7 +168,7 @@ export const createQuickRaceStore = async (
    * @param setup The race store as it stands
    * @returns The view
    */
-  const view = async ({ race: quick, completed }: QuickRaceFile, setup: RaceSetup): Promise<QuickRaceView> => {
+  const view = async ({ race: quick, completed: kept }: QuickRaceFile, setup: RaceSetup): Promise<QuickRaceView> => {
     const { tracks } = await content.content();
     const title = titleOf(quick, tracks);
     const problems: AppErrorInfo[] = [];
@@ -175,13 +176,17 @@ export const createQuickRaceStore = async (
     const championship = quickChampionship(quick, title);
     const mine = setup.definition.id === quickRaceId(quick);
     const inFlight = mine && setup.status.phase !== 'idle';
-    const phase = phaseOf(completed.length, plan?.launches.length ?? null, inFlight);
+    // Practice being run again keeps its last result until a new one lands, so
+    // meanwhile what has run of it is what the slot says.
+    const completed = inFlight && isOpenPractice(quick) ? setup.state?.completed ?? [] : kept;
+    const phase = phaseOf(completed.length, plan?.launches.length ?? null, inFlight, isOpenPractice(quick));
 
     let score: RoundScore | null = null;
     if (plan && completed.length > 0) {
-      const kept = scores.get(quick.id);
-      if (kept?.count === completed.length) {
-        score = kept.score;
+      const last = completed[completed.length - 1].completedAt;
+      const scored = scores.get(quick.id);
+      if (scored?.of === last) {
+        score = scored.score;
       } else {
         const state = { raceId: plan.raceId, launchCount: plan.launches.length, completed: [...completed] };
         score = scoreRound(
@@ -190,9 +195,9 @@ export const createQuickRaceStore = async (
           plan,
           state,
           await race.launchResults(completed),
-          completed[completed.length - 1].completedAt,
+          last,
         );
-        scores.set(quick.id, { count: completed.length, score });
+        scores.set(quick.id, { of: last, score });
       }
     }
 
@@ -216,7 +221,7 @@ export const createQuickRaceStore = async (
       problems,
       phase,
       status: mine ? setup.status : null,
-      lastRaced: completed.at(-1)?.completedAt ?? null,
+      lastRaced: kept.at(-1)?.completedAt ?? null,
     };
   };
 
@@ -279,7 +284,10 @@ export const createQuickRaceStore = async (
     const found = [...races.values()].find(({ race: one }) => quickRaceId(one) === setup.definition.id);
     if (!found) return;
 
-    if (plan && state && setup.status.phase === 'idle' && state.completed.length > found.completed.length) {
+    // Newer rather than more, since practice run again lands as many launches.
+    const landed = state?.completed.at(-1)?.completedAt ?? '';
+    const known = found.completed.at(-1)?.completedAt ?? '';
+    if (plan && state && setup.status.phase === 'idle' && landed > known) {
       races.set(found.race.id, {
         race: { ...found.race, updatedAt: new Date().toISOString() },
         completed: [...state.completed],
@@ -310,11 +318,14 @@ export const createQuickRaceStore = async (
 
     async save(next) {
       const found = held(next.id);
-      if (flying(await race.get(), next.id)) throw new AppError('run.inFlight');
-      if (found.completed.length > 0) {
+      const setup = await race.get();
+      if (flying(setup, next.id)) throw new AppError('run.inFlight');
+      if (found.completed.length > 0 && !isOpenPractice(found.race)) {
         const { tracks } = await content.content();
         throw new AppError('quick.started', { race: titleOf(found.race, tracks) });
       }
+      // What the slot still holds of it is no longer this race's.
+      if (found.completed.length > 0 && setup.definition.id === quickRaceId(found.race)) await race.reset();
 
       return keep({
         race: {
@@ -361,12 +372,17 @@ export const createQuickRaceStore = async (
         throw first ? new AppError(first.code, first.params) : new AppError('run.notPlanned');
       }
 
+      // Practice that has run to its end simply runs again. Its last result is
+      // kept until a new one lands, since this launch may come to nothing.
+      const again = isOpenPractice(found.race) && found.completed.length >= plan.launches.length;
+      const completed = again ? [] : found.completed;
+
       // Part-way through, it carries on from the race the slot holds, with only
       // its AI levels taken afresh; and from its own last launch, whatever raced
       // in between.
       const setup = await race.get();
-      const carriedOn = slotHolds(setup, definition.id, found.completed.length, null);
-      await race.load(carriedOn ? withLevelsOf(setup.definition, definition) : definition, found.completed);
+      const carriedOn = slotHolds(setup, definition.id, completed.length, null);
+      await race.load(carriedOn ? withLevelsOf(setup.definition, definition) : definition, completed);
 
       return view(found, await race.launch());
     },

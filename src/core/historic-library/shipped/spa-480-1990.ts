@@ -110,7 +110,7 @@ export const SPA_480_1990: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 6000,
   prizes: {

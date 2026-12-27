@@ -133,7 +133,7 @@ export const BRAZILIAN_GP_2004: Championship = {
       tyreBlankets: true,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 9000,
   prizes: {

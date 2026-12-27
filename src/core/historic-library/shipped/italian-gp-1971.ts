@@ -114,7 +114,7 @@ export const ITALIAN_GP_1971: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 5000,
   prizes: {

@@ -40,6 +40,12 @@ export type QualifyingClasses = 'together' | 'apart';
 export type ClassGrid = 'byClass' | 'mixed';
 
 /**
+ * What a jump start costs. One rule for the whole field, since AC has no
+ * per-car setting.
+ */
+export type JumpStartPenalty = 'none' | 'drive-through' | 'pits';
+
+/**
  * Where a session takes its field and its order from.
  *
  * One shape for what reads as two rules, because they are the same rule. On a
@@ -476,9 +482,9 @@ export interface RaceDefinition {
    */
   penalties?: boolean;
   /**
-   * Seconds of drive-through penalty for a jump start.
+   * What a jump start costs. Defaults to none.
    */
-  jumpStartPenalty?: number;
+  jumpStartPenalty?: JumpStartPenalty;
   /**
    * Show speed in miles per hour rather than kilometres. Written into race.ini,
    * which Assetto Corsa ignores: the game reads the unit from its own

@@ -132,6 +132,13 @@ export const RaceEvent = () => {
                     onRegulations={(regulations) => quick.edit({ ...race, regulations })}
                   />
                 </RaceSection>
+                {/* Practice stays open to change once driven, so what it left
+                    goes last, where an edit that clears it moves nothing. */}
+                {raced ? (
+                  <RaceSection title={t('race.results.lastPractice')}>
+                    <EventResults view={view} playerName={playerName} />
+                  </RaceSection>
+                ) : null}
               </>
             )}
           </main>

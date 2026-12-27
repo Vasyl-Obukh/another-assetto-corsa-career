@@ -165,7 +165,7 @@ export const PETIT_LE_MANS_2001: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 5000,
   prizes: {

@@ -102,7 +102,7 @@ export const BMW_M2_CS_RACING_CUP_ITALY: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3000,
   prizes: {

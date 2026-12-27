@@ -119,6 +119,14 @@ describe('core/race-ini', () => {
       expect(build(race).WIND).toMatchObject({ SPEED_KMH_MIN: '12', SPEED_KMH_MAX: '12' });
     });
 
+    // It was written as seconds, which AC takes silently and retires AI cars on
+    // the grid.
+    it("writes a jump start penalty as AC's own code", () => {
+      expect(build().RACE?.JUMP_START_PENALTY).toBe('0');
+      expect(build({ ...makeRace(), jumpStartPenalty: 'pits' }).RACE?.JUMP_START_PENALTY).toBe('1');
+      expect(build({ ...makeRace(), jumpStartPenalty: 'drive-through' }).RACE?.JUMP_START_PENALTY).toBe('2');
+    });
+
     it('enables penalties unless they are explicitly switched off', () => {
       expect(build().RACE?.PENALTIES).toBe('1');
       expect(build({ ...makeRace(), penalties: false }).RACE?.PENALTIES).toBe('0');

@@ -96,7 +96,7 @@ import {
   noticeId, offerDeadline, offerId, roundFine,
 } from '../../shared/utils/contracts/index.ts';
 import { editionEntry, editionOver, editionsOf } from '../../shared/utils/editions/index.ts';
-import { entryFeeOf } from '../../shared/utils/entry-fees/index.ts';
+import { entryFeeOf, historicFeeOf } from '../../shared/utils/entry-fees/index.ts';
 import { ownedCar, racingIn, withCarIn } from '../../shared/utils/garage/index.ts';
 import { isHistoric, isInvited } from '../../shared/utils/historic/index.ts';
 import { invitationChance, invitationId, mailStatus } from '../../shared/utils/inbox/index.ts';
@@ -952,14 +952,28 @@ export const drawOf = (season: CareerSeason, series: string): HistoricDraw | nul
 );
 
 /**
+ * The rung a career not in a historic event would race it from, which its
+ * purse and its entry fee are scaled to.
+ * @param career The career
+ * @param draw The historic event
+ * @returns The rung, 1 being the top - undefined for an event with no classes
+ */
+export const drawnRung = (
+  career: Pick<Career, 'level'>,
+  draw: Pick<HistoricDraw, 'championship' | 'invitation'>,
+): number | undefined => purseRung(draw.championship, career, null, draw.invitation);
+
+/**
  * What entering a historic event at the player's own cost charges in one of
  * its classes.
  * @param event The historic event
  * @param entry The class, by its class entry id
+ * @param rung The rung it is raced from, which `purseRung` answers - absent
+ * for the fee as written
  * @returns The fee, or null for nothing
  */
-export const historicFee = (event: Championship, entry: string): number | null => (
-  entryFeeOf(event, event.rounds[0]?.id ?? '', entry) || null
+export const historicFee = (event: Championship, entry: string, rung?: number): number | null => (
+  historicFeeOf(event, entry, rung) || null
 );
 
 /**
@@ -969,10 +983,12 @@ export const historicFee = (event: Championship, entry: string): number | null =
  * @param today The ISO date the career's clock stands at
  * @param entry The class it is entered in, or shown through, by its class
  * entry id - whose fee it charges
+ * @param rung The rung it is raced from, which its fee is scaled to - absent
+ * for the fee as written
  * @returns The event, run by nobody yet
  */
-export const drawnEvent = (draw: HistoricDraw, today: string, entry: string): SeasonEvent => {
-  const fee = historicFee(draw.championship, entry);
+export const drawnEvent = (draw: HistoricDraw, today: string, entry: string, rung?: number): SeasonEvent => {
+  const fee = historicFee(draw.championship, entry, rung);
 
   return {
     round: draw.round,
@@ -1344,7 +1360,11 @@ export const historicInvitation = (
     } : null,
     answered: mail?.reply?.on ?? null,
     // The class it is shown through: the one entered or offered, else the first.
-    fee: historicFee(event, offer?.entry ?? held?.entry ?? event.entries[0]?.id ?? ''),
+    fee: historicFee(
+      event,
+      offer?.entry ?? held?.entry ?? event.entries[0]?.id ?? '',
+      purseRung(event, career, held, draw.invitation),
+    ),
   };
 };
 
@@ -1540,17 +1560,18 @@ export const composeCalendar = (
       const entry = draw.championship.entries.find((one) => one.id === mail?.invitation?.entry)
         ?? draw.championship.entries[0];
       if (!availability || !entry) return [];
+      const rung = drawnRung(career, draw);
 
       return [calendarEntry(
         draw.championship,
         availability,
         entry,
         0,
-        drawnEvent(draw, career.date, entry.id),
+        drawnEvent(draw, career.date, entry.id, rung),
         career,
         false,
         calendarInvitation(career, season, draw, availability, null),
-        purseRung(draw.championship, career, null, draw.invitation),
+        rung,
       )];
     });
 

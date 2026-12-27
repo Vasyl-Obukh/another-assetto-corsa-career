@@ -134,7 +134,7 @@ export const BRAZILIAN_GP_1991: Championship = {
       tyreBlankets: true,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 10000,
   prizes: {

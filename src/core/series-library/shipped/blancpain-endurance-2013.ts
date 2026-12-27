@@ -152,7 +152,7 @@ export const BLANCPAIN_ENDURANCE_2013: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, slipstream: 1 },
     penalties: true,
-    jumpStartPenalty: 15,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 6500,
   prizes: {

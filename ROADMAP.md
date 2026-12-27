@@ -2944,7 +2944,10 @@ proof that no layer below learned what a series is.
       as second of twenty. A historic event pays its purse scaled to the rung
       the career races it from - `RUNG_FEE` of that rung over the class's,
       kept on the entry as `SeasonEntry.rung` - so a Rookie invited to a
-      Grand Prix is paid like a Rookie
+      Grand Prix is paid like a Rookie. Since 2026-12-27 a win on a full grid pays at least
+      the rung's `HISTORIC_WIN`, 10,000 at Rookie to 125,000 at Platinum:
+      scaled alone, it paid less than an ordinary race there. Its entry
+      fee scales the same way, so it stays a tenth of the win
 - [x] Progression speed multiplier applied to all earnings. ×0.5 to ×4, a
       career's own - picked in New career, changed in its settings - and
       never applied to fees. Amounts are shown as paid; only the ledger's

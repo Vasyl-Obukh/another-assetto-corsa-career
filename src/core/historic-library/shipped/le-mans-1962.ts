@@ -110,7 +110,7 @@ export const LE_MANS_1962: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 2800,
   prizes: {

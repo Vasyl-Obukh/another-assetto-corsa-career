@@ -282,8 +282,9 @@ These come from how Assetto Corsa and Content Manager behave, not from the app:
 - **Races are laps or a distance, never timed.** Offline AC has no timed race.
 - **One session per launch.** Practice, qualifying and each race are started
   one at a time from the app.
-- **Quitting a race does not abort it.** AC runs it to the end without you and
-  writes a full result, which reads as being lapped.
+- **A race counts however you leave it.** Quit early and AC finishes it without
+  you, so you are classified on the laps you did. A practice or qualifying counts
+  only when it runs to its end or you skip to the end.
 - **Keep the app open while you race.** It minimises itself while the game runs
   and reads the result when the session ends. Closing it mid-race loses that
   session's result.

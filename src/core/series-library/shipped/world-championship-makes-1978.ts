@@ -146,7 +146,7 @@ export const WORLD_CHAMPIONSHIP_MAKES_1978: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 9000,
   prizes: {

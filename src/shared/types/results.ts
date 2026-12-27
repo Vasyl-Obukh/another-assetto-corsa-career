@@ -27,7 +27,8 @@ export interface RaceOutLap {
    */
   cuts: number;
   /**
-   * Tyre compound short name.
+   * Tyre compound short name, or empty on a lap AC simulated after the player
+   * left rather than ran.
    */
   tyre: string;
 }

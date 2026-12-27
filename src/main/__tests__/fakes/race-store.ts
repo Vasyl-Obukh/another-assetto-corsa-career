@@ -90,6 +90,12 @@ export const fakeRaceStore = (): FakeRaceStore => {
       if (setup.status.phase !== 'idle') throw new AppError('run.inFlight');
       setup = { ...setup, state: null };
     },
+    reset: async () => {
+      if (setup.status.phase !== 'idle') throw new AppError('run.inFlight');
+      setup = { ...setup, state: null };
+
+      return setup;
+    },
     slot: () => (setup.state && setup.state.completed.length > 0
       ? { owner: setup.owner, raceId: setup.state.raceId, completed: setup.state.completed }
       : null),

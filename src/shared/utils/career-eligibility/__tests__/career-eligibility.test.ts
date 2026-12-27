@@ -4,8 +4,8 @@ import { RATING_FLOORS, TOP_RUNG_WIDTH } from '../../../constants/index.ts';
 import { Discipline } from '../../../types/index.ts';
 import type { Championship, LadderPosition } from '../../../types/index.ts';
 import {
-  bestDiscipline, classRung, dropRating, fieldRating, isEligible, levelOfRating, levelsAt, LOWEST_RUNG, openLevels,
-  ratingFloor, ratingsAt, rungFee, rungWidth,
+  bestDiscipline, classRung, dropRating, fieldRating, historicWin, isEligible, levelOfRating, levelsAt, LOWEST_RUNG,
+  openLevels, ratingFloor, ratingsAt, rungFee, rungWidth,
 } from '../career-eligibility.ts';
 import type { DisciplineLevels } from '../career-eligibility.ts';
 
@@ -130,6 +130,17 @@ describe('shared/utils/career-eligibility', () => {
     it('clamps a rung off either end of the ladder', () => {
       expect(rungFee(0)).toBe(25_000);
       expect(rungFee(8)).toBe(700);
+    });
+  });
+
+  describe('historicWin', () => {
+    it('is the least a historic win pays on each rung', () => {
+      expect([1, 2, 3, 4, 5].map(historicWin)).toEqual([125_000, 75_000, 55_000, 30_000, 10_000]);
+    });
+
+    it('clamps a rung off either end of the ladder', () => {
+      expect(historicWin(0)).toBe(125_000);
+      expect(historicWin(8)).toBe(10_000);
     });
   });
 

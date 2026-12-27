@@ -48,6 +48,12 @@ export interface RaceStatus {
    * starts.
    */
   failure: AppErrorInfo | null;
+  /**
+   * Whether the last launch was closed before its session was over, so nothing
+   * of it was recorded and the same session is still to run. Cleared when the
+   * next launch starts.
+   */
+  left: boolean;
 }
 
 /**

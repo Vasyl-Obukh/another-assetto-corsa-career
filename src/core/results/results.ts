@@ -26,7 +26,9 @@ import type {
 } from '../../shared/types/index.ts';
 
 export type { WaitOptions } from './types.ts';
-export { finishingOrder, isDistinctSubset, isPermutation } from './utils.ts';
+export {
+  finishingOrder, isDistinctSubset, isPermutation, sawThrough,
+} from './utils.ts';
 
 /**
  * Reads a file that may still be being written, until it parses and settles.

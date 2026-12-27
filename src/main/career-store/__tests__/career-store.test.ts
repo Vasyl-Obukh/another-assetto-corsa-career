@@ -4079,7 +4079,7 @@ describe('main/career-store', () => {
         expect(view.money?.fee).toBe(2_500);
       });
 
-      it("offers every class whatever the career's level, with what entering it costs", async () => {
+      it("offers every class whatever the career's level, with what entering it costs from there", async () => {
         const draw = drawnHistoric();
         const top = {
           ...draw.championship,
@@ -4088,7 +4088,7 @@ describe('main/career-store', () => {
         const { store } = await build({ career: careerWith({ historicEvents: [{ ...draw, championship: top }] }) });
         const view = await store.event({ series: 'h1', round: 'only' });
 
-        expect(view.classes).toEqual([expect.objectContaining({ id: 'main', eligible: true, fee: 2_500 })]);
+        expect(view.classes).toEqual([expect.objectContaining({ id: 'main', eligible: true, fee: 300 })]);
       });
     });
   });

@@ -127,7 +127,7 @@ export const BRITISH_GP_1967: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4500,
   prizes: {

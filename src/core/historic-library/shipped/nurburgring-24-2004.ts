@@ -163,7 +163,7 @@ export const NURBURGRING_24_2004: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 2500,
   prizes: {

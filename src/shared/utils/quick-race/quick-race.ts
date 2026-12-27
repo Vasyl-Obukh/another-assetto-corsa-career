@@ -30,6 +30,16 @@ export const newQuickRace = (id: string, now: string): QuickRace => ({
 });
 
 /**
+ * Whether a race is nothing but practice, which is never over: it is changed
+ * and driven again as often as the player likes, with nothing to start over.
+ * @param race The race
+ * @returns True when every session of it is a practice
+ */
+export const isOpenPractice = (race: QuickRace): boolean => (
+  race.sessions.length > 0 && race.sessions.every((one) => one.type === 'practice')
+);
+
+/**
  * The class the player races in.
  * @param race The race
  * @returns The class, or undefined while there is none

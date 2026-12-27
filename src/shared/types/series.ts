@@ -25,7 +25,9 @@ import type {
   ContentProvenance, ContentSource, DLCPack, ModDistributor, ModMaker,
 } from './content.ts';
 import type { LadderPosition } from './ladder.ts';
-import type { Assists, Conditions, SessionDefinition } from './race.ts';
+import type {
+  Assists, Conditions, JumpStartPenalty, SessionDefinition,
+} from './race.ts';
 import type { DrivingAids, LocalizedText } from './settings.ts';
 import type { AppErrorInfo } from '../errors/types.ts';
 
@@ -77,9 +79,9 @@ export interface Regulations {
    */
   penalties?: boolean;
   /**
-   * Seconds of drive-through penalty for a jump start.
+   * What a jump start costs.
    */
-  jumpStartPenalty?: number;
+  jumpStartPenalty?: JumpStartPenalty;
   /**
    * How many wheels may leave the track before a lap is cut. -1 leaves Assetto
    * Corsa's own per-track default alone.

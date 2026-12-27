@@ -127,7 +127,7 @@ export const HUNGARIAN_GP_1986: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 7000,
   prizes: {

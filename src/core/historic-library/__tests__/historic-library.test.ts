@@ -2,6 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 
 import { Discipline, SeasonLength, Weekday } from '../../../shared/types/index.ts';
 import type { Championship } from '../../../shared/types/index.ts';
+import { historicWin } from '../../../shared/utils/career-eligibility/index.ts';
+import { paidTable } from '../../../shared/utils/prizes/index.ts';
 import { SERIES_FORMAT_VERSION, validateSeries } from '../../series/index.ts';
 import { SHIPPED_SERIES } from '../../series-library/index.ts';
 import { historicProblems, SHIPPED_HISTORIC } from '../index.ts';
@@ -38,6 +40,15 @@ const historic = (overrides: Partial<Championship> = {}): Championship => ({
 const codes = (event: Championship): string[] => historicProblems(event).map((problem) => problem.code);
 
 describe('core/historic-library', () => {
+  // What the career pays a historic win, against the library's own purses.
+  it.each([1, 2, 3, 4, 5])('is worth more to win than any one race of a championship on rung %i', (rung) => {
+    const wins = SHIPPED_SERIES.flatMap((series) => series.entries
+      .filter((entry) => entry.ladder.tier === rung)
+      .map((entry) => paidTable(series, entry.id, 'positions')[0] ?? 0));
+
+    expect(historicWin(rung)).toBeGreaterThan(Math.max(...wins));
+  });
+
   describe('SHIPPED_HISTORIC', () => {
     // The compiler checks the shipped events' spelling and nothing else, as it
     // does for the championships; this is what catches the rest.

@@ -122,7 +122,7 @@ export const BRITISH_GP_1954: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3500,
   prizes: {

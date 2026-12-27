@@ -397,14 +397,14 @@ describe('renderer/lib/season-review/season-review', () => {
       expect(prizeFor(small, 'main', 1)).toBe(300);
     });
 
-    it('pays a historic event at the fees of the rung it is raced from', () => {
+    it('pays a historic event at the rung it is raced from', () => {
       const top = fullSeries({
         prizes: { positions: [1000] },
         entries: [{ ...makeSeries().entries[0], ladder: { discipline: Discipline.ROAD, tier: 1 } }],
       });
 
-      expect(prizeFor(top, 'main', 1, 1, 5)).toBe(28);
-      expect(prizeFor(top, 'main', 1, 2, 5)).toBe(56);
+      expect(prizeFor(top, 'main', 1, 1, 5)).toBe(10_000);
+      expect(prizeFor(top, 'main', 1, 2, 5)).toBe(20_000);
     });
   });
 

@@ -61,3 +61,11 @@ export const MIN_RATING = 1;
  * shares its colour.
  */
 export const RUNG_FEE: readonly number[] = [25_000, 10_000, 5_000, 3_000, 700];
+
+/**
+ * The least winning a historic event pays on a full grid, by the rung it is
+ * raced from, 1 being the top. Each is above the best race win any shipped
+ * championship pays on that rung, so an event is always worth a day off from
+ * one. Every rung below the last shares its figure.
+ */
+export const HISTORIC_WIN: readonly number[] = [125_000, 75_000, 55_000, 30_000, 10_000];

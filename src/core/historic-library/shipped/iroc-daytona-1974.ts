@@ -96,7 +96,7 @@ export const IROC_DAYTONA_1974: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3000,
   prizes: {

@@ -1,12 +1,14 @@
 
 import { ChoiceChips } from './ChoiceChips.tsx';
-import { JUMP_START_CHOICES, TRACK_DEFAULT, TYRES_OUT_CHOICES } from './constants.ts';
+import { TRACK_DEFAULT, TYRES_OUT_CHOICES } from './constants.ts';
 import { GridFields } from './GridFields.tsx';
 import { PaneHeading } from './PaneHeading.tsx';
 import { SwitchLine } from './SwitchLine.tsx';
+import { JUMP_START_PENALTIES } from '../../../../shared/constants';
 import type {
-  RegulatedAssists, Regulations, SeriesGrid,
+  JumpStartPenalty, RegulatedAssists, Regulations, SeriesGrid,
 } from '../../../../shared/types';
+import { readJumpStart } from '../../../../shared/utils/jump-start';
 import { Card } from '@/components/ui/card.tsx';
 import { useKindTranslation } from '@/i18n';
 import { useFormat } from '@/i18n';
@@ -52,12 +54,6 @@ export const RulesCard = ({
 }: RulesCardProps) => {
   const { t } = useKindTranslation();
   const { formatNumber } = useFormat();
-  const jump = regulations.jumpStartPenalty ?? 0;
-  // A penalty the document states that none of the chips name stays offered,
-  // so opening a hand-written file never loses it.
-  const jumpChoices = JUMP_START_CHOICES.includes(jump)
-    ? JUMP_START_CHOICES
-    : [...JUMP_START_CHOICES, jump].sort((a, b) => a - b);
 
   return (
     <Card className="grid gap-0 py-0 lg:grid-cols-3">
@@ -102,20 +98,19 @@ export const RulesCard = ({
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">{t('editor.regulations.jumpStartPenalty')}</span>
-          <ChoiceChips<number>
+          {/* Neutral on purpose: a rule's options, like the track limits
+              above, not a set any screen colours. */}
+          <ChoiceChips<JumpStartPenalty>
             label={t('editor.regulations.jumpStartPenalty')}
-            options={jumpChoices}
-            value={jump}
-            labelOf={(seconds) => (seconds === 0
-              ? t('editor.regulations.jumpStartNone')
-              : t('editor.regulations.seconds', { value: formatNumber(seconds) }))}
+            options={JUMP_START_PENALTIES}
+            value={readJumpStart(regulations.jumpStartPenalty) ?? 'none'}
+            labelOf={(penalty) => t(`editor.regulations.jumpStart.${penalty}`)}
             disabled={locked}
-            onChange={(seconds) => onRegulations({
+            onChange={(penalty) => onRegulations({
               ...regulations,
-              jumpStartPenalty: seconds === 0 ? undefined : seconds,
+              jumpStartPenalty: penalty === 'none' ? undefined : penalty,
             })}
           />
-          <span className="text-xs text-muted-foreground">{t('editor.regulations.jumpStartPenaltyHint')}</span>
         </div>
 
         <SwitchLine

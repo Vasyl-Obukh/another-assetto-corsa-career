@@ -172,7 +172,7 @@ export const STOCK_CAR_PRO_2023_FSR: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 12000,
   prizes: {

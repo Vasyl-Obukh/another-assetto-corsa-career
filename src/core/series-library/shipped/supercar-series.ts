@@ -115,7 +115,7 @@ export const SUPERCAR_SERIES: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 15,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 7000,
   prizes: {

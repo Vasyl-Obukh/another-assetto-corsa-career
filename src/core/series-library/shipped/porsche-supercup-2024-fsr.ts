@@ -135,7 +135,7 @@ export const PORSCHE_SUPERCUP_2024_FSR: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 6000,
   prizes: {

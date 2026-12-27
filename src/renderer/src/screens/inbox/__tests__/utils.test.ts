@@ -10,6 +10,7 @@ import {
   eventLink,
   feePerRound,
   folderOf,
+  invitationRung,
   offerEdition,
   offerLink,
   offerSenders,
@@ -139,6 +140,44 @@ describe('renderer/screens/inbox/utils', () => {
       expect(pageNumber('-2')).toBe(1);
       expect(pageNumber('1.5')).toBe(1);
       expect(pageNumber('two')).toBe(1);
+    });
+  });
+
+  describe('invitationRung', () => {
+    const level = { [Discipline.SINGLE_SEATER]: 5 };
+    const invited = {
+      ...item(0),
+      mail: { id: 'invite:monaco', season: 0, invitation: { series: 'monaco' } } as Mail,
+      event: { id: 'monaco', entries: [{ id: 'f1', ladder: { discipline: Discipline.SINGLE_SEATER, tier: 1 } }] },
+    } as unknown as InboxItem;
+
+    /**
+     * A career whose one season holds what the test gives it.
+     * @param season What the season holds
+     * @returns The career
+     */
+    const holding = (season: object): Career => (
+      { level, seasons: [{ index: 0, entries: [], ...season }] } as unknown as Career
+    );
+
+    it('is the rung its entry keeps, once accepted', () => {
+      const entries = [{ series: 'monaco', rung: 2 }, { series: 'monaco', historic: true, rung: 3 }];
+
+      expect(invitationRung(holding({ entries }), invited)).toBe(3);
+    });
+
+    it('is the rung the invitation was decided on until then', () => {
+      const historicEvents = [{ series: 'monaco', invitation: { rung: 4 } }];
+
+      expect(invitationRung(holding({ historicEvents }), invited)).toBe(4);
+    });
+
+    it("is the career's own where the season holds neither", () => {
+      expect(invitationRung(holding({}), invited)).toBe(5);
+    });
+
+    it('is none for an event the season no longer holds', () => {
+      expect(invitationRung(holding({}), item(0, false))).toBeUndefined();
     });
   });
 

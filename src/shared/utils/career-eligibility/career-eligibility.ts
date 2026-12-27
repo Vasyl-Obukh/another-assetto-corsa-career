@@ -6,7 +6,7 @@
 // core.
 
 import {
-  DISCIPLINES, RATING_FLOORS, RUNG_FEE, TOP_RUNG_WIDTH,
+  DISCIPLINES, HISTORIC_WIN, RATING_FLOORS, RUNG_FEE, TOP_RUNG_WIDTH,
 } from '../../constants/index.ts';
 import type { Championship, Discipline, LadderPosition } from '../../types/index.ts';
 
@@ -36,6 +36,13 @@ const rungOf = (tier: number): number => Math.min(Math.max(1, tier), LOWEST_RUNG
  * @returns The fee
  */
 export const rungFee = (rung: number): number => RUNG_FEE[rungOf(rung) - 1];
+
+/**
+ * The least winning a historic event pays on a full grid.
+ * @param rung The rung it is raced from, 1 being the top
+ * @returns The amount
+ */
+export const historicWin = (rung: number): number => HISTORIC_WIN[rungOf(rung) - 1];
 
 /**
  * The rung a championship's class sits on.

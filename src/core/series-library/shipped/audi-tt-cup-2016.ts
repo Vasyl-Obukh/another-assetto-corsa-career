@@ -119,7 +119,7 @@ export const AUDI_TT_CUP_2016: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 1800,
   prizes: {

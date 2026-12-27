@@ -104,7 +104,7 @@ export const ROADSTER_PARTY_RACE: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 500,
   prizes: {

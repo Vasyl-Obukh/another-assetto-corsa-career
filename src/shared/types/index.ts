@@ -96,6 +96,7 @@ export type {
   GridDefinition,
   GridEntry,
   GridStart,
+  JumpStartPenalty,
   PlayerCar,
   QualifyingClasses,
   RaceDefinition,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { Championship } from '../../../types/index.ts';
-import { entryFeeOf } from '../entry-fees.ts';
+import { entryFeeOf, historicFeeOf } from '../entry-fees.ts';
 
 /**
  * A championship of two classes and two rounds, the fees given.
@@ -35,6 +35,33 @@ describe('shared/utils/entry-fees', () => {
     it('is nothing where nothing states a fee, or for a round or class it does not hold', () => {
       expect(entryFeeOf(cup({}), 'spa', 'gt')).toBeUndefined();
       expect(entryFeeOf(cup({ series: 1000 }), 'nowhere', 'nobody')).toBe(1000);
+    });
+  });
+
+  describe('historicFeeOf', () => {
+    const event = {
+      entryFee: 4500,
+      entries: [{ id: 'f1', ladder: { discipline: 'single-seater', tier: 1 } }],
+      rounds: [{ id: 'gp' }],
+      prizes: { positions: [45_000, 29_000] },
+    } as unknown as Championship;
+
+    it('scales with the purse, so it stays the part of a win it was written as', () => {
+      expect(historicFeeOf(event, 'f1', 5)).toBe(1000);
+      expect(historicFeeOf(event, 'f1', 1)).toBe(12_500);
+    });
+
+    it('is as written with no rung to scale it to, or for a class it does not hold', () => {
+      expect(historicFeeOf(event, 'f1')).toBe(4500);
+      expect(historicFeeOf(event, 'gone', 5)).toBe(4500);
+    });
+
+    it("scales by the rungs' fees alone for an event that pays nothing", () => {
+      expect(historicFeeOf({ ...event, prizes: undefined }, 'f1', 5)).toBe(126);
+    });
+
+    it('stays nothing where entering costs nothing', () => {
+      expect(historicFeeOf({ ...event, entryFee: undefined }, 'f1', 5)).toBe(0);
     });
   });
 });

@@ -3,6 +3,7 @@
 // renderer measure against them - and the renderer may not import core.
 
 import { Discipline } from '../types/ladder.ts';
+import type { JumpStartPenalty } from '../types/race.ts';
 import { SeasonLength } from '../types/series.ts';
 
 /**
@@ -110,3 +111,8 @@ export const DRIVER_AGGRESSION_SPREAD = 5;
  * Every layer of offsets is summed and then clamped to this.
  */
 export const AI_RANGE = { min: 0, max: 100 } as const;
+
+/**
+ * Every jump start penalty, lightest first - the order the editor offers them.
+ */
+export const JUMP_START_PENALTIES: readonly JumpStartPenalty[] = ['none', 'drive-through', 'pits'];

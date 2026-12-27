@@ -59,6 +59,7 @@ import {
   deliver,
   drawnCars,
   drawnEvent,
+  drawnRung,
   drawOf,
   editionAt,
   endSponsor,
@@ -2423,14 +2424,14 @@ describe('main/career-store/utils', () => {
       ).prize).toBe(200);
     });
 
-    it('pays a historic event\'s win at the fees of the rung its purse is paid at, and a championship\'s in full', () => {
+    it('pays a historic event\'s win at the rung its purse is paid at, and a championship\'s in full', () => {
       const top = makeClassEntry({ seats: FULL_GRID, ladder: { discipline: Discipline.ROAD, tier: 1 } });
       const series = makeChampionship({ prizes: { positions: [1000] }, entries: [top] });
       const row = (invitation?: CalendarInvitation, rung?: number) => calendarEntry(
         series, makeAvailability(series), top, 0, makeEvent('one', '2026-05-03'), career, true, invitation, rung,
       );
 
-      expect(row(INVITATION, 4).prize).toBe(120);
+      expect(row(INVITATION, 4).prize).toBe(30_000);
       expect(row().prize).toBe(1000);
     });
 
@@ -2479,14 +2480,14 @@ describe('main/career-store/utils', () => {
       expect(winnerPrize(makeCareer(), makeChampionship({ prizes: { positions: [1200] } }), 'main')).toBe(200);
     });
 
-    it('pays a historic win at the fees of the rung it is raced from', () => {
+    it('pays a historic win at the rung it is raced from', () => {
       const top = makeChampionship({
         prizes: { positions: [1000] },
         entries: [makeClassEntry({ seats: FULL_GRID, ladder: { discipline: Discipline.ROAD, tier: 1 } })],
       });
 
-      expect(winnerPrize(makeCareer(), top, 'main', 4)).toBe(120);
-      expect(winnerPrize(makeCareer(), top, 'main', 1)).toBe(1000);
+      expect(winnerPrize(makeCareer(), top, 'main', 4)).toBe(30_000);
+      expect(winnerPrize(makeCareer(), top, 'main', 1)).toBe(125_000);
     });
   });
 
@@ -2516,7 +2517,25 @@ describe('main/career-store/utils', () => {
     });
   });
 
+  describe('drawnRung', () => {
+    it('is the rung its invitations were decided on, once they have gone out', () => {
+      expect(drawnRung(makeCareer(), makeDraw({ invitation: INVITED }))).toBe(3);
+    });
+
+    it("is the career's own until then", () => {
+      const level = {
+        [Discipline.SINGLE_SEATER]: 5, [Discipline.SPORTSCAR]: 2, [Discipline.TOURING]: 5, [Discipline.ROAD]: 4,
+      };
+
+      expect(drawnRung({ level }, makeDraw())).toBe(2);
+    });
+  });
+
   describe('historicFee', () => {
+    it('scales to the rung it is raced from', () => {
+      expect(historicFee(HISTORIC, 'pro', 3)).toBe(450);
+    });
+
     it("charges a class its own fee over the event's, and the round's over both", () => {
       const event = { ...HISTORIC, entryFee: 300 };
 
@@ -2541,6 +2560,10 @@ describe('main/career-store/utils', () => {
         status: 'scheduled',
         sessions: [],
       });
+    });
+
+    it('charges the fee of the rung it is raced from', () => {
+      expect(drawnEvent(makeDraw(), '2026-06-20', 'pro', 3).entryFee).toBe(450);
     });
 
     it('carries no fee for a class that enters for nothing', () => {
@@ -3136,7 +3159,7 @@ describe('main/career-store/utils', () => {
       });
       const held = makeHistoricEntry({ championship: event, entry: 'pro', car: { model: 'test_car', source: 'rented' } });
 
-      expect(historicInvitation(makeCareer({ inbox: [offered] }), season, draw, availability, null).fee).toBe(900);
+      expect(historicInvitation(makeCareer({ inbox: [offered] }), season, draw, availability, null).fee).toBe(450);
       expect(historicInvitation(makeCareer(), season, draw, availability, held).fee).toBe(900);
       expect(historicInvitation(makeCareer(), season, draw, availability, null).fee).toBe(300);
     });
@@ -3576,7 +3599,7 @@ describe('main/career-store/utils', () => {
       );
 
       expect(calendar.events.map((event) => [event.entry, event.entryFee, event.invitation?.state]))
-        .toEqual([['pro', 900, 'awaiting']]);
+        .toEqual([['pro', 450, 'awaiting']]);
     });
 
     it('lists a drawn event the player is in once, as their own', () => {

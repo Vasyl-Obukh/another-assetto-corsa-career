@@ -142,8 +142,10 @@ Rules that live here:
   then (`OwnedCar.listed`); a sale discounts only the purchase; sponsor backing
   is never spent unasked. A purse is paid at its class's share (`paidTable`):
   in proportion to a field under 12 cars, and for a historic event scaled to
-  the rung it is raced from - always `purseRung`'s answer, so what is shown is
-  what is paid. Read it through `paidTable` or `prizeFor`, never `prizeTable`,
+  the rung it is raced from, a full grid's win never under that rung's
+  `HISTORIC_WIN` (above every shipped race win there), its entry fee by the same
+  `historicScale` - always `purseRung`'s answer, so what is shown is what is
+  paid. Read it through `paidTable` or `prizeFor`, never `prizeTable`,
   wherever an amount is paid or shown. Rent is capped by the rung it is raced
   on (`rentOf(price, rentRung(...))`).
 - **The player's seat raced without them is a row of its own** in the standings.
@@ -464,15 +466,22 @@ Measured unless marked otherwise.
 
 - **One session per launch.** A launch ends at its first race, and qualifying in
   the same launch ignores the race's `STARTING_POSITION`. Separate launches honour it.
-- **Quitting a race does not abort it**: AC runs it to the end and writes a full
-  result, which reads like being lapped - a workable DNF proxy. Retirements and
-  penalties cannot be observed at all.
+- **Quitting a race does not abort it**: AC simulates the rest and writes a full
+  result, which reads like being lapped. **A race always counts, however it was
+  left** - AC disables Skip session in one. **A practice or qualifying counts only
+  once run or skipped to its end** (`sawThrough`, `RaceStatus.left`). Skipping
+  fast-forwards, so the AI's laps are driven ones, where a simulated lap has an
+  empty `tyre`; alone on track a skip leaves no trace. Retirements and penalties
+  cannot be observed at all.
 - **Closing the app mid-race loses that launch** - the watcher dies with main,
   and the launch reads as pending. The app has no action yet to adopt the last
   result.
 - **CM overwrites the player's `DRIVER_NAME`** with its own profile name; AI
   names pass through. Otherwise CM hands AC our INI verbatim, adding only the
   geotag and timezone keys CSP needs.
+- **`JUMP_START_PENALTY` is a code, not seconds**: 0 none, 1 pits, 2
+  drive-through, one rule for the whole field. Any other value is taken
+  silently and AC retires AI cars on the grid (`CAR n RETIRED ... LC:0` in its log).
 - **`[OPTIONS] USE_MPH` does nothing** - AC reads `cfg/gameplay.ini`, which we
   leave alone.
 - **Assists**: `assistsData=` takes CM's own `AssistsProperties` as the inner

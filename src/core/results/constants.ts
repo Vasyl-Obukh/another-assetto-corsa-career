@@ -35,3 +35,14 @@ export const DEFAULT_TIMEOUT = 4 * MS_PER_HOUR;
  * AC's numeric session type for a race.
  */
 export const SESSION_TYPE_RACE = 3;
+
+/**
+ * AC's numeric session types that run to a clock: practice and qualifying.
+ */
+export const TIMED_SESSION_TYPES: readonly number[] = [1, 2];
+
+/**
+ * How much of a session's length a car that saw its clock out may be short of
+ * it, for the time it stood in the pits.
+ */
+export const CLOCK_SLACK_SHARE = 0.1;

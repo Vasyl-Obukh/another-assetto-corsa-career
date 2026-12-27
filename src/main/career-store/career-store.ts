@@ -53,6 +53,7 @@ import {
   deliver,
   drawnCars,
   drawnEvent,
+  drawnRung,
   drawOf,
   editionAt,
   endSponsor,
@@ -67,6 +68,7 @@ import {
   heldBlock,
   heldRaceable,
   historicDraws,
+  historicFee,
   historicInvitation,
   inProgressEvent,
   invitationMail,
@@ -267,7 +269,7 @@ export { eventSessions } from './utils.ts';
  * @returns The entry's rung field, or nothing for an event with no classes
  */
 const enteredRung = (career: Career, draw: HistoricDraw): Pick<SeasonEntry, 'rung'> => {
-  const rung = purseRung(draw.championship, career, null, draw.invitation);
+  const rung = drawnRung(career, draw);
 
   return rung === undefined ? {} : { rung };
 };
@@ -2072,7 +2074,7 @@ export const createCareerStore = async (
       // The last seat of the class, which is the one roundRace gives up.
       playerSeat: entry.seats[entry.seats.length - 1]?.id ?? '',
       car: enteredCar(career, request.car),
-      events: [drawnEvent(draw, career.date, entry.id)],
+      events: [drawnEvent(draw, career.date, entry.id, drawnRung(career, draw))],
     });
   };
 
@@ -3057,7 +3059,7 @@ export const createCareerStore = async (
       // A championship the career is not in is dated as if entered today, and
       // a historic event on the day it was drawn for.
       let dated: SeasonEvent[] = [];
-      if (draw && !held) dated = [drawnEvent(draw, career.date, classEntry.id)];
+      if (draw && !held) dated = [drawnEvent(draw, career.date, classEntry.id, drawnRung(career, draw))];
       else if (!held) dated = materialiseEvents(championship, season, edition, career.date, classEntry.id);
       const found = dated.find((one) => one.round === request.round);
       // Entering offers the cars of the round it would start from, which are
@@ -3184,6 +3186,14 @@ export const createCareerStore = async (
       }
 
       const paidAt = draw ? purseRung(championship, career, held?.entry, draw.invitation) : undefined;
+      /**
+       * What entering in one of its classes costs.
+       * @param entry The class entry's id
+       * @returns The fee, or null for nothing
+       */
+      const feeToEnter = (entry: string): number | null => (
+        draw ? historicFee(championship, entry, paidAt) : entryFeeOf(championship, enterAt, entry) || null
+      );
       const view: CareerEventView = {
         series: championship.id,
         season: season.index,
@@ -3223,7 +3233,7 @@ export const createCareerStore = async (
           // A historic event is open to anyone, whatever their level.
           eligible: draw !== null || isEligible(one.ladder, openLevels(career.level)),
           cars: eligibleCarsIn(availability, enterAt, one.id),
-          fee: career.kind === 'career' ? entryFeeOf(championship, enterAt, one.id) || null : null,
+          fee: career.kind === 'career' ? feeToEnter(one.id) : null,
           team: drawnTeamOf(one),
           forSale: forSale.get(one.id) ?? [],
           seatBacker: seatBacker(career, one.ladder.discipline, one.ladder.tier),

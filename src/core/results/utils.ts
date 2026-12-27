@@ -1,6 +1,8 @@
 import { stat } from 'node:fs/promises';
 
-import type { RaceOutSession } from '../../shared/types/index.ts';
+import { CLOCK_SLACK_SHARE, TIMED_SESSION_TYPES } from './constants.ts';
+import { MS_PER_MINUTE } from '../../shared/constants/index.ts';
+import type { RaceOut, RaceOutLap, RaceOutSession } from '../../shared/types/index.ts';
 
 /**
  * Reads a file's last modified time.
@@ -111,4 +113,63 @@ export const finishingOrder = (session: RaceOutSession, size: number): number[] 
   ));
 
   return ranked.map((entry) => entry.car);
+};
+
+/**
+ * How long a lap took, an invalidated one included: its `time` is -1, but its
+ * sectors are still written.
+ * @param lap The lap
+ * @returns Milliseconds
+ */
+const lapDuration = (lap: RaceOutLap): number => (
+  lap.sectors?.length ? lap.sectors.reduce((sum, sector) => sum + sector, 0) : Math.max(lap.time, 0)
+);
+
+/**
+ * Whether a practice or qualifying ran to the end of its clock, by itself or
+ * by the game's skip to the end.
+ *
+ * Skipping fast-forwards: the other cars go on driving, so they end up with
+ * more time on track than has passed, or with laps up to the clock. Closing the
+ * game leaves their laps where they stood. The time passed is no proof by
+ * itself, since loading and pausing are in it - but with nobody else on track
+ * it is all there is, so a skip there goes unseen.
+ * @param session The session
+ * @param elapsed How long ago the launch went out, in milliseconds
+ * @returns True when its clock ran out, or it had none to run out
+ */
+const clockRanOut = (session: RaceOutSession, elapsed: number): boolean => {
+  const length = session.duration * MS_PER_MINUTE;
+  if (!(length > 0)) return true;
+
+  const cars = new Map<number, { time: number; longest: number }>();
+  for (const lap of session.laps ?? []) {
+    if (lap.tyre) {
+      const car = cars.get(lap.car) ?? { time: 0, longest: 0 };
+      const took = lapDuration(lap);
+      cars.set(lap.car, { time: car.time + took, longest: Math.max(car.longest, took) });
+    }
+  }
+  const alone = [...cars.keys()].every((car) => car === 0);
+  if (alone && elapsed >= length) return true;
+
+  // The lap a car was on as the clock ran out is not in its laps.
+  return [...cars.values()].some(({ time, longest }) => (
+    time > elapsed || time + length * CLOCK_SLACK_SHARE + (elapsed >= length ? longest : 0) >= length
+  ));
+};
+
+/**
+ * Whether a launch's result stands. A race always does, however the player left
+ * it: AC finishes it without them, and it cannot be skipped. A practice or
+ * qualifying has to have run, or been skipped, to the end of its clock.
+ * @param raceOut What AC wrote for the launch
+ * @param elapsed How long ago the launch went out, in milliseconds
+ * @returns True when the result stands
+ */
+export const sawThrough = (raceOut: RaceOut, elapsed: number): boolean => {
+  const session = raceOut.sessions?.at(-1);
+  if (!session) return false;
+
+  return !TIMED_SESSION_TYPES.includes(session.type) || clockRanOut(session, elapsed);
 };

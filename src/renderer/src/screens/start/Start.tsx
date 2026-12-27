@@ -1,6 +1,7 @@
 import {
   FlagIcon, FolderOpenIcon, LogOutIcon, PlayIcon, PlusIcon, SettingsIcon, TrendingUpIcon, TrophyIcon,
 } from 'lucide-react';
+import { startTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -75,17 +76,23 @@ export const Start = ({ initialReport }: StartProps) => {
     }
   };
 
-  const openRaces = (): void => {
-    enterQuick();
-    void navigate(path.race());
+  /**
+   * Enters quick race mode on one of its pages. In one transition with the
+   * navigation, which the router makes one of: entered ahead of it, the mode
+   * would find itself on this screen's address and fall back to the list.
+   * @param to The page
+   */
+  const openQuick = (to: string): void => {
+    startTransition(() => {
+      enterQuick();
+      void navigate(to);
+    });
   };
 
   const newRace = async (): Promise<void> => {
     // Made first, so a race that could not be made leaves the start screen up.
     const id = await quick.create();
-    if (!id) return;
-    enterQuick();
-    void navigate(path.raceEvent({ id }));
+    if (id) openQuick(path.raceEvent({ id }));
   };
 
   let careerLine = null;
@@ -261,7 +268,7 @@ export const Start = ({ initialReport }: StartProps) => {
               </Button>
             ) : (
               <>
-                <Button disabled={races === null} onClick={openRaces}>
+                <Button disabled={races === null} onClick={() => openQuick(path.race())}>
                   <FlagIcon />
                   {t('start.openRaces')}
                 </Button>

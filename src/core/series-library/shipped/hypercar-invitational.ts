@@ -109,7 +109,7 @@ export const HYPERCAR_INVITATIONAL: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 15,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 15000,
   prizes: {

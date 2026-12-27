@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RacePrizes } from './RacePrizes.tsx';
 import { pursesOf } from './utils.ts';
 import type { Championship } from '../../../../shared/types';
-import { entryFeeOf } from '../../../../shared/utils/entry-fees';
+import { historicFeeOf } from '../../../../shared/utils/entry-fees';
 import { useFormat } from '@/i18n';
 
 interface HistoricPrizesProps {
@@ -17,7 +17,7 @@ interface HistoricPrizesProps {
    */
   speed?: number;
   /**
-   * The rung its purse is paid at, when a career races it.
+   * The rung its purse and fee are scaled to, when a career races it.
    */
   rung?: number;
 }
@@ -34,7 +34,7 @@ export const HistoricPrizes = ({ event, speed = 1, rung }: HistoricPrizesProps) 
   // What entering costs without an invitation, a class at a time where the
   // classes are charged differently.
   const fees = event.entries.map((entry) => ({
-    entry, fee: entryFeeOf(event, event.rounds[0]?.id ?? '', entry.id) ?? 0,
+    entry, fee: historicFeeOf(event, entry.id, rung),
   }));
   const shared = fees.every((one) => one.fee === fees[0]?.fee);
   const feeLine = (

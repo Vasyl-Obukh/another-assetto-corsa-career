@@ -5,6 +5,7 @@ import type {
   Career, Debrief, MailRun, SeatOffer,
 } from '../../../../shared/types';
 import { seasonYear } from '../../../../shared/utils/editions';
+import { purseRung } from '../../../../shared/utils/prizes';
 import { editionName } from '@/lib/edition-names';
 import type { InboxFolder, InboxItem } from '@/lib/inbox';
 import { linkRun, path } from '@/lib/routes';
@@ -41,6 +42,26 @@ export const eventLink = (career: Career, item: InboxItem): string | null => {
   return path.event(
     { series: item.event.id, round: item.round.id },
     linkRun({ season: item.mail.season, edition: 0 }, career.seasons.at(-1)?.index, 1),
+  );
+};
+
+/**
+ * The rung an invitation's event is raced from, which its purse and its entry
+ * fee are scaled to: its season holds the draw and, once accepted, the entry.
+ * @param career The career
+ * @param item The mail
+ * @returns The rung, 1 being the top - undefined for both as written
+ */
+export const invitationRung = (career: Career, item: InboxItem): number | undefined => {
+  if (!item.event) return undefined;
+  const season = career.seasons.find((one) => one.index === item.mail.season);
+  const series = item.mail.invitation?.series;
+
+  return purseRung(
+    item.event,
+    career,
+    season?.entries.find((one) => one.historic && one.series === series),
+    season?.historicEvents?.find((one) => one.series === series)?.invitation,
   );
 };
 

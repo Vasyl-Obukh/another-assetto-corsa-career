@@ -60,7 +60,9 @@ export const RaceLaunch = ({
     ? view.sessions
     : view.race.sessions;
   const names = sessions.map((one) => sessionName(one, t));
-  const done = view.sessions.filter((one) => one.status === 'done').length;
+  const ran = view.sessions.filter((one) => one.status === 'done').length;
+  // Practice that has run to its end is there to be driven again.
+  const done = view.phase === 'setup' && ran === names.length ? 0 : ran;
   const next = names[done];
   const after = names.slice(done + 1);
   const problem = view.problems[0];
@@ -70,6 +72,8 @@ export const RaceLaunch = ({
     line = <span className="text-destructive">{describe(status.failure)}</span>;
   } else if (problem) {
     line = <span className="text-warning-foreground dark:text-warning">{describe(problem)}</span>;
+  } else if (status?.left) {
+    line = <span className="text-muted-foreground">{t('race.launch.left')}</span>;
   } else if (after.length > 0) {
     line = <span className="text-muted-foreground">{t('race.launch.then', { sessions: after.join(', ') })}</span>;
   }

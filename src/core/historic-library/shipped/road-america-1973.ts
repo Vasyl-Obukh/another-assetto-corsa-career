@@ -104,7 +104,7 @@ export const ROAD_AMERICA_1973: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4000,
   prizes: {

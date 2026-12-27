@@ -46,10 +46,17 @@ export const archivesOf = ({ race, completed }: QuickRaceFile, title: string): Q
  * @param completed How many of its launches have run
  * @param launches How many it plans, or null when it cannot be planned
  * @param inFlight Whether a launch of it is with Content Manager now
+ * @param open Whether it is nothing but practice, which is always there to set
+ * up while it is not being driven
  * @returns Its phase
  */
-export const phaseOf = (completed: number, launches: number | null, inFlight: boolean): QuickRacePhase => {
-  if (completed === 0 && !inFlight) return 'setup';
+export const phaseOf = (
+  completed: number,
+  launches: number | null,
+  inFlight: boolean,
+  open: boolean,
+): QuickRacePhase => {
+  if ((completed === 0 || open) && !inFlight) return 'setup';
 
   return launches !== null && completed >= launches && !inFlight ? 'finished' : 'running';
 };

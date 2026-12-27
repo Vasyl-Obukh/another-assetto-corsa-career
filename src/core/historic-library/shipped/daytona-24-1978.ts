@@ -105,7 +105,7 @@ export const DAYTONA_24_1978: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3500,
   prizes: {

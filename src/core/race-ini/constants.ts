@@ -2,7 +2,7 @@
 // CM writes when a field is left alone, so matching them keeps the test-mode
 // diff clean.
 
-import type { SessionType, TrackStateName } from '../../shared/types/index.ts';
+import type { JumpStartPenalty, SessionType, TrackStateName } from '../../shared/types/index.ts';
 
 /**
  * AC's session type codes, as written to [SESSION_n] TYPE.
@@ -15,6 +15,17 @@ export const SESSION_TYPE: Record<SessionType, number> = {
   timeAttack: 5,
   drift: 6,
   drag: 7,
+};
+
+/**
+ * AC's jump start codes, as written to [RACE] JUMP_START_PENALTY - Content
+ * Manager's JumpStartPenaltyType. AC takes any other value without complaint
+ * and retires AI cars on the grid.
+ */
+export const JUMP_START_CODE: Record<JumpStartPenalty, number> = {
+  none: 0,
+  pits: 1,
+  'drive-through': 2,
 };
 
 /**

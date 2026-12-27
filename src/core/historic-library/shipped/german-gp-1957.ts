@@ -113,7 +113,7 @@ export const GERMAN_GP_1957: Championship = {
       tyreBlankets: false,
     },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 3600,
   prizes: {

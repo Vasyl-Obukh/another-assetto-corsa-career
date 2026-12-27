@@ -478,7 +478,8 @@
       "locked": "Fixed until it ends",
       "actionNamed": "Launch {{name}}",
       "restart": "Start over",
-      "then": "Then {{sessions}}"
+      "then": "Then {{sessions}}",
+      "left": "The game was closed before the session was over, so it was not counted."
     },
     "pick": {
       "car": "Pick a car",
@@ -623,7 +624,8 @@
       "sessions_other": "{{count}} sessions"
     },
     "results": {
-      "title": "Event results"
+      "title": "Event results",
+      "lastPractice": "Last practice"
     },
     "ai": {
       "yours": "yours",
@@ -1373,13 +1375,15 @@
       "hint": "What the series allows, and what it does when the rules are broken. These are the rules rather than what you drive with - your own aids are in Settings - and an empty field is whatever Assetto Corsa ships.",
       "penalties": "Penalties",
       "jumpStartPenalty": "Jump start penalty",
-      "jumpStartPenaltyHint": "A drive-through of this length for leaving early.",
       "allowedTyresOut": "Wheels allowed off",
       "allowedTyresOutHint": "How many wheels may leave the track before a cut counts.",
       "raceControl": "Race control",
       "tyresOutTrack": "Track's own",
-      "jumpStartNone": "None",
-      "seconds": "{{value}} s"
+      "jumpStart": {
+        "none": "None",
+        "drive-through": "Drive-through",
+        "pits": "Sent to pits"
+      }
     },
     "nation": {
       "nation": "Nation",

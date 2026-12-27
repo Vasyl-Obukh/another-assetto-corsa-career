@@ -123,7 +123,7 @@ export const BOSS_GP_OPEN: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, slipstream: 1 },
     penalties: true,
-    jumpStartPenalty: 15,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 6000,
   prizes: {

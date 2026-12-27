@@ -8,6 +8,7 @@ import {
   carFits,
   classHolds,
   followingClassOf,
+  isOpenPractice,
   moveClass,
   newQuickRace,
   playerClassOf,
@@ -38,6 +39,22 @@ const makeRace = (over: Partial<QuickRace> = {}): QuickRace => ({
 });
 
 describe('shared/utils/quick-race', () => {
+  describe('isOpenPractice', () => {
+    it('is a race of practice sessions alone', () => {
+      expect(isOpenPractice(makeRace({ sessions: [{ type: 'practice', minutes: 30 }] }))).toBe(true);
+      expect(isOpenPractice(makeRace({
+        sessions: [{ type: 'practice', minutes: 30 }, { type: 'practice', minutes: 60 }],
+      }))).toBe(true);
+    });
+
+    it('is not one that qualifies or races as well, nor one with no session', () => {
+      expect(isOpenPractice(makeRace({
+        sessions: [{ type: 'practice', minutes: 30 }, { type: 'race', laps: 5 }],
+      }))).toBe(false);
+      expect(isOpenPractice(makeRace({ sessions: [] }))).toBe(false);
+    });
+  });
+
   describe('newQuickRace', () => {
     it('starts with nothing picked and one short race', () => {
       const race = newQuickRace('race-1', '2026-09-11T18:00:00.000Z');

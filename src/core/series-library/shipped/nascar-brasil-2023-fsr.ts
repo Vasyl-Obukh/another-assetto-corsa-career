@@ -238,7 +238,7 @@ export const NASCAR_BRASIL_2023_FSR: Championship = {
   regulations: {
     assists: { tyreWear: 1, fuelRate: 1, tyreBlankets: false },
     penalties: true,
-    jumpStartPenalty: 10,
+    jumpStartPenalty: 'drive-through',
   },
   entryFee: 4000,
   prizes: {
