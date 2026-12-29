@@ -43,7 +43,8 @@ npm run dev       # electron-vite dev server
 npm run build     # -> dist/{main,preload,renderer}
 npm run start     # run the built app
 npm run package   # build, then a Windows installer in release/ (electron-builder.yml)
-npm run release   # the same, uploaded to a draft GitHub release (needs GH_TOKEN)
+npm run release   # the same, uploaded to a draft GitHub release (needs GH_TOKEN);
+                  # run by .github/workflows/release.yml on a pushed v* tag
 
 npm run check     # typecheck (both projects) + lint
 npm run lint:fix

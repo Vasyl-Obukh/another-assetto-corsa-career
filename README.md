@@ -309,6 +309,19 @@ npm run package    # build, then a Windows installer in release/
 [CLAUDE.md](CLAUDE.md) describes how the code is laid out and
 [ROADMAP.md](ROADMAP.md) what is planned.
 
+### Releasing
+
+With everything committed, on `main`:
+
+```
+npm version patch         # or minor / major: bumps package.json, commits and tags
+git push --follow-tags
+```
+
+The tag starts the [release workflow](.github/workflows/release.yml), which runs
+the checks and tests, builds the installer and uploads it to a draft release.
+Publish the draft on GitHub to offer it to players.
+
 ## License
 
 [MIT](LICENSE)

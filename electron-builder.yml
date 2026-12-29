@@ -22,7 +22,7 @@ extraResources:
 
 # Where the installed app looks for new versions, written into the install as
 # resources/app-update.yml. `npm run release` uploads to a draft release here,
-# with a GH_TOKEN that may write releases; publishing the draft is what makes
+# run by .github/workflows/release.yml on a pushed version tag; publishing the draft is what makes
 # it an update. The repository has to be public for players to read it.
 publish:
   provider: github

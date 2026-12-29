@@ -3559,6 +3559,8 @@ class, not only this championship's. Mockup: `mockups/teams-from-championship.ht
       they called and the car price and sponsor reviews. Everything they
       measured is recorded in CLAUDE.md; `MAX_TIME_MULTIPLIER` stays a
       provisional 48, never driven. Race INI test mode is set by hand
+- [x] Releases built by GitHub Actions - a pushed `v*` tag runs the checks and
+      tests and uploads the installer to a draft release
 - [ ] Docs: getting started, series authoring guide
 
 ---
