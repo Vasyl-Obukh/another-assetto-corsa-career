@@ -27,6 +27,7 @@ import type {
   EventPlan, QuickRace, QuickRaceView, RaceDefinition, RaceSetup, RoundScore,
 } from '../../shared/types/index.ts';
 import { keptStep, withStrength } from '../../shared/utils/ai-figure/index.ts';
+import { withClutch } from '../../shared/utils/clutch/index.ts';
 import { isOpenPractice, newQuickRace } from '../../shared/utils/quick-race/index.ts';
 import { eventSessions } from '../career-store/index.ts';
 import type { ClassStore } from '../class-store/index.ts';
@@ -384,7 +385,7 @@ export const createQuickRaceStore = async (
       const carriedOn = slotHolds(setup, definition.id, completed.length, null);
       await race.load(carriedOn ? withLevelsOf(setup.definition, definition) : definition, completed);
 
-      return view(found, await race.launch());
+      return view(found, await race.launch({ clutch: found.race.clutch ?? 'auto' }));
     },
 
     async restart(id) {
@@ -408,6 +409,17 @@ export const createQuickRaceStore = async (
       // still to come take the new step.
       return keep({
         race: { ...found.race, grid, updatedAt: new Date().toISOString() },
+        completed: found.completed,
+      });
+    },
+
+    async clutch(id, clutch) {
+      const found = held(id);
+
+      return keep({
+        race: {
+          ...withClutch(found.race, clutch === 'auto' ? null : clutch), updatedAt: new Date().toISOString(),
+        },
         completed: found.completed,
       });
     },

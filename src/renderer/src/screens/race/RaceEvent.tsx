@@ -16,16 +16,17 @@ import { RaceSection } from './RaceSection.tsx';
 import { SessionsCard } from './SessionsCard.tsx';
 import { TrackCard } from './TrackCard.tsx';
 import { phaseOf } from './utils.ts';
+import { withClutch } from '../../../../shared/utils/clutch';
 import { ErrorCard, ScreenBody, ScreenHeader } from '@/components';
 import { Card, CardContent } from '@/components/ui/card.tsx';
 import {
   usePageName, useQuickRace, useRaceContent,
 } from '@/hooks';
-import { usePlayerName } from '@/hooks';
+import { usePlayerName, useResultsAhead } from '@/hooks';
 import { path } from '@/lib/routes';
 import type { ROUTE } from '@/lib/routes';
 import { RulesCard } from '@/screens/championship-editor';
-import { defaultSession, EventSessionList, SUMMARY } from '@/screens/event';
+import { ClutchCard, defaultSession, EventSessionList, SUMMARY } from '@/screens/event';
 
 export const RaceEvent = () => {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ export const RaceEvent = () => {
   const [picked, setPicked] = useState<number | null>(null);
 
   const { view } = quick;
+  useResultsAhead(view?.sessions);
   const race = view?.race ?? null;
   const content = useRaceContent(race?.track ?? null, race?.car?.model ?? null);
   usePageName(view ? view.title || t('race.untitled') : null);
@@ -101,6 +103,19 @@ export const RaceEvent = () => {
             {started ? (
               <QuickStrength view={view} onChange={(step) => { void quick.setStrength(step); }} />
             ) : null}
+            {view.phase === 'finished' ? null : (
+              <ClutchCard
+                value={race.clutch ?? 'auto'}
+                car={race.car?.model ?? null}
+                onChange={(next) => {
+                  // Saved with the rest of the race until it has been driven, so
+                  // an edit still on its way cannot undo it. An edit after that
+                  // would drop the practice it was driven for.
+                  if (started || view.lastRaced !== null) void quick.setClutch(next);
+                  else quick.edit(withClutch(race, next === 'auto' ? null : next));
+                }}
+              />
+            )}
           </aside>
 
           <main className="flex min-w-0 flex-col gap-4">

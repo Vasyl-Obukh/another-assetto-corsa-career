@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { AppearanceSection } from './AppearanceSection.tsx';
+import { ClutchSection } from './ClutchSection.tsx';
 import { GENERAL_SECTIONS } from './constants.ts';
 import { ContentManagerSection } from './ContentManagerSection.tsx';
 import { CurrencySection } from './CurrencySection.tsx';
@@ -27,6 +28,7 @@ export const Settings = () => {
           <AppearanceSection />
           <DriverSection />
           <DrivingAidsSection />
+          <ClutchSection />
           <OpponentsSection />
           <WeatherSection />
           <SavesSection />

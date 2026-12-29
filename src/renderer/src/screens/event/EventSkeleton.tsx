@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { BriefTile } from './BriefTile.tsx';
+import { ClutchCardSkeleton } from './ClutchCardSkeleton.tsx';
 import { EVENT_SKELETON } from './constants.ts';
 import { RainCardSkeleton } from './RainCardSkeleton.tsx';
 import { StrengthCardSkeleton } from './StrengthCardSkeleton.tsx';
@@ -57,6 +58,7 @@ export const EventSkeleton = () => {
             entered. */}
         <StrengthCardSkeleton label={t('strength.round')} />
         <RainCardSkeleton />
+        <ClutchCardSkeleton note />
       </aside>
 
       <Card className="py-4">

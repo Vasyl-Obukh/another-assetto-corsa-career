@@ -1,7 +1,8 @@
 import {
-  CheckIcon, ClockIcon, MailIcon, MoreVerticalIcon, RefreshCwIcon, SparklesIcon, XIcon,
+  CheckIcon, ClockIcon, RefreshCwIcon, SparklesIcon, XIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -12,9 +13,6 @@ import { slotFree } from '../../../../shared/utils/sponsors';
 import { NationFlag, SponsorMark, sponsorOfferSubject } from '@/components';
 import { Badge } from '@/components/ui/badge.tsx';
 import { Button } from '@/components/ui/button.tsx';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu.tsx';
 import { useFormat } from '@/i18n';
 import { INVITATION_WELL, RENEWAL_ACCENT, SPONSOR_ACCENT } from '@/lib/accents';
 import type { InboxItem } from '@/lib/inbox';
@@ -53,16 +51,16 @@ interface SponsorReaderProps {
    */
   onDecline: () => void;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A sponsor's offer, opened beside the list: who it is, what it covers, pays
 // and asks, and - for a slot already filled - the deal it would replace beside
 // it. Its answer is pinned to its foot, with the way to the Sponsors page.
 export const SponsorReader = ({
-  career, item, busy, onSign, onDecline, onUnread,
+  career, item, busy, onSign, onDecline, tools,
 }: SponsorReaderProps) => {
   const { t } = useTranslation();
   const { formatDay, formatDayShort } = useFormat();
@@ -111,19 +109,7 @@ export const SponsorReader = ({
             ) : null}
             <Badge className={SPONSOR_ACCENT[offer.slot]}>{t(renewal ? `sponsors.slot.${offer.slot}` : `inbox.sponsor.kind.${offer.slot}`)}</Badge>
             <span className="ml-auto text-xs text-muted-foreground">{formatDay(mail.arrived)}</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={t('inbox.menu.label')}>
-                  <MoreVerticalIcon />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onUnread}>
-                  <MailIcon />
-                  {t('inbox.menu.unread')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {tools}
           </div>
 
           <h2 className="text-xl font-semibold" data-selectable>

@@ -1,4 +1,5 @@
 import { BriefcaseIcon, NewspaperIcon, TrophyIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Career, TeamNotice } from '../../../../shared/types';
@@ -29,15 +30,15 @@ interface NoticeReaderProps {
    */
   link: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A team telling the player it is not keeping them on, opened beside the list:
 // what it asked of them and where they and their teammate finished.
 export const NoticeReader = ({
-  career, item, edition, link, onUnread,
+  career, item, edition, link, tools,
 }: NoticeReaderProps) => {
   const { t } = useTranslation();
   const { mail } = item;
@@ -48,8 +49,7 @@ export const NoticeReader = ({
       chips={<Badge className={CONTRACT_ACCENT}>{t('inbox.kind.notice')}</Badge>}
       arrived={mail.arrived}
       title={t('inbox.subject.notice', { series: notice.seriesName, edition })}
-      onUnread={onUnread}
-      link={{ to: link, label: t('inbox.offer.reply.open') }}
+      tools={tools}
     >
       {/* News sent before people wrote it comes from the team itself. */}
       {mail.from ? (

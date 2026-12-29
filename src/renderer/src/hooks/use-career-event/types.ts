@@ -1,4 +1,4 @@
-import type { CareerEventView } from '../../../../shared/types';
+import type { CareerEventView, ClutchChoice } from '../../../../shared/types';
 import type { toDisplayableError } from '@/lib/ipc';
 
 /**
@@ -74,4 +74,10 @@ export interface CareerEventState {
    * @returns Resolves once it has been kept
    */
   setRain: (rain: boolean | null) => Promise<void>;
+  /**
+   * Says which clutch this round is driven with.
+   * @param clutch The choice, or null to follow the season
+   * @returns Resolves once it has been kept
+   */
+  setClutch: (clutch: ClutchChoice | null) => Promise<void>;
 }

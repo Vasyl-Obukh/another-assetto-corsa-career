@@ -103,3 +103,15 @@ export const DEFAULT_DEFINITION: RaceDefinition = {
  * time, matching what buildRaceIni falls back to for the sun.
  */
 export const DEFAULT_PLAN_HOUR = '14:00';
+
+/**
+ * The player's own clutch while one of ours stands in its place, kept on disk
+ * so it can still be put back after the app was closed during a race.
+ */
+export const CLUTCH_FILE = 'clutch.json';
+
+/**
+ * How long Content Manager is given to notice its controls changed, in
+ * milliseconds. One already open took just under a second.
+ */
+export const CLUTCH_SETTLE_MS = 1200;

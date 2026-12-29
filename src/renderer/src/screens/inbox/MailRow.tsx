@@ -5,13 +5,19 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FlagButton } from './FlagButton.tsx';
+import { MailMenuItems } from './MailMenuItems.tsx';
 import { MailStatusChip } from './MailStatusChip.tsx';
+import type { MailActions } from './types.ts';
 import { offerSenders } from './utils.ts';
 import type { Mail } from '../../../../shared/types';
 import {
   initials, isPerson, newsAccent, newsSubject, paddockName, sponsorNewsSubject, TEAM_BUDGET_LABEL,
 } from '@/components';
 import { Badge } from '@/components/ui/badge.tsx';
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger,
+} from '@/components/ui/context-menu.tsx';
 import { useFormat } from '@/i18n';
 import {
   CONTRACT_ACCENT, DEBRIEF_ACCENT, HISTORIC_ACCENT, KEEP_ACCENT, LEDGER_ACCENT, RENEWAL_ACCENT, RESULTS_ACCENT,
@@ -44,6 +50,10 @@ interface MailRowProps {
    * Called to open it.
    */
   onOpen: () => void;
+  /**
+   * What its right-click menu does to it.
+   */
+  actions: MailActions;
 }
 
 const CHIP = 'shrink-0 px-1.5 py-0 text-[0.65rem]';
@@ -67,13 +77,16 @@ const newsIcon = (mail: Mail): LucideIcon => {
 // is offering by budget, which is what tells one edition's offers from
 // another's at a glance, and team news says it is news. A sponsor's mail
 // wears its slot's colour and says which slot it is for. Mail a person wrote
-// carries their initials; mail of the paddock's wears its kind's colour.
+// carries their initials; mail of the paddock's wears its kind's colour. A
+// right-click opens the open mail's menu at the pointer. Important, it is
+// washed red with its flag filled; otherwise the flag shows under the pointer.
 export const MailRow = ({
-  item, car, edition, selected, onOpen,
+  item, car, edition, selected, onOpen, actions,
 }: MailRowProps) => {
   const { t } = useTranslation();
   const { formatDayShort } = useFormat();
   const { mail } = item;
+  const important = mail.important === true;
   const unread = !mail.opened && !selected;
   const offer = item.offers[0];
   const { notice, from } = mail;
@@ -155,42 +168,65 @@ export const MailRow = ({
   }
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-current={selected}
-      className={cn(
-        'grid w-full grid-cols-[0.5rem_2.25rem_minmax(0,1fr)] items-start gap-2.5 border-b px-3 py-2.5 text-left transition-colors hover:bg-accent/60',
-        selected && 'bg-primary/10 hover:bg-primary/10',
-      )}
-    >
-      <span aria-hidden className={cn('mt-2 size-2 rounded-full', unread ? 'bg-primary' : 'bg-transparent')} />
-      <span
-        className={cn(
-          'grid size-9 place-items-center text-xs font-bold [&_svg]:size-4',
-          person ? 'rounded-full' : 'rounded-lg',
-          person && (notice || mail.results) ? CONTRACT_ACCENT : accent,
-        )}
-      >
-        {person ? initials(sender) : <Icon />}
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-baseline gap-2">
-          <span className={cn('min-w-0 flex-1 truncate text-sm', unread ? 'font-semibold' : 'font-medium')}>{sender}</span>
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatDayShort(mail.arrived)}</span>
-        </span>
-        <span className={cn('truncate text-sm', unread ? 'font-semibold' : 'text-foreground/90')}>{title}</span>
-        <span className="flex min-w-0 items-center gap-1.5 pt-0.5">
-          <MailStatusChip item={item} className={CHIP} />
-          {renewal ? (
-            <Badge className={cn('gap-1', CHIP, RENEWAL_ACCENT)}>
-              <RefreshCwIcon className="size-2.5" />
-              {t('inbox.renewal')}
-            </Badge>
-          ) : null}
-          {chips}
-        </span>
-      </span>
-    </button>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          className={cn(
+            'group relative border-b transition-colors',
+            !important && !selected && 'hover:bg-accent/60 data-[state=open]:bg-accent/60',
+            !important && selected && 'bg-primary/10',
+            important && !selected && 'bg-mail-important/10 hover:bg-mail-important/15 data-[state=open]:bg-mail-important/15',
+            important && selected && 'bg-mail-important/20',
+          )}
+        >
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-current={selected}
+            className="grid w-full grid-cols-[0.5rem_2.25rem_minmax(0,1fr)] items-start gap-2.5 px-3 py-2.5 text-left"
+          >
+            <span aria-hidden className={cn('mt-2 size-2 rounded-full', unread ? 'bg-primary' : 'bg-transparent')} />
+            <span
+              className={cn(
+                'grid size-9 place-items-center text-xs font-bold [&_svg]:size-4',
+                person ? 'rounded-full' : 'rounded-lg',
+                person && (notice || mail.results) ? CONTRACT_ACCENT : accent,
+              )}
+            >
+              {person ? initials(sender) : <Icon />}
+            </span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex items-baseline gap-2">
+                <span className={cn('min-w-0 flex-1 truncate text-sm', unread ? 'font-semibold' : 'font-medium')}>{sender}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatDayShort(mail.arrived)}</span>
+              </span>
+              <span className={cn('truncate text-sm', unread ? 'font-semibold' : 'text-foreground/90')}>{title}</span>
+              <span className="flex min-w-0 items-center gap-1.5 overflow-hidden pt-0.5 pr-6">
+                <MailStatusChip item={item} className={CHIP} />
+                {renewal ? (
+                  <Badge className={cn('gap-1', CHIP, RENEWAL_ACCENT)}>
+                    <RefreshCwIcon className="size-2.5" />
+                    {t('inbox.renewal')}
+                  </Badge>
+                ) : null}
+                {chips}
+              </span>
+            </span>
+          </button>
+          {/* Beside the row's button rather than in it, so it never opens the mail. */}
+          <FlagButton
+            important={important}
+            onImportant={actions.onImportant}
+            className={cn(
+              'absolute right-2 bottom-1.5 size-7',
+              !important && 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
+            )}
+          />
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <MailMenuItems mail={mail} actions={actions} as={ContextMenuItem} />
+      </ContextMenuContent>
+    </ContextMenu>
   );
 };

@@ -10,14 +10,20 @@ import type { DetailTab } from './types.ts';
 import { Loading, Shimmer } from '@/components';
 import { slots } from '@/lib/slots.ts';
 import { cn } from '@/lib/utils.ts';
-import { EnterPanelSkeleton, RainCardSkeleton, StrengthCardSkeleton } from '@/screens/event';
+import {
+  ClutchCardSkeleton, EnterPanelSkeleton, RainCardSkeleton, StrengthCardSkeleton,
+} from '@/screens/event';
 
 interface DetailSkeletonProps {
   /**
-   * Whether the career is entered in the championship, which adds the Date
-   * and You columns, the player's class, the next round and the standings.
+   * Whether the career is entered in the championship, which adds the You
+   * column, the player's class, the next round and the standings.
    */
   entered: boolean;
+  /**
+   * Whether the career's calendar dates the rounds, which adds the Date column.
+   */
+  dated: boolean;
   /**
    * Whether the page will offer to enter, which holds the Enter panel's place.
    */
@@ -41,7 +47,7 @@ interface DetailSkeletonProps {
  * the round table under its real headings, and a class row.
  */
 export const DetailSkeleton = ({
-  entered, enterable, manage, strength, tab,
+  entered, dated, enterable, manage, strength, tab,
 }: DetailSkeletonProps) => {
   const { t } = useTranslation();
 
@@ -73,6 +79,7 @@ export const DetailSkeleton = ({
         {enterable ? <EnterPanelSkeleton showFirstRound /> : null}
         {strength ? <StrengthCardSkeleton label={t('strength.season')} note={false} /> : null}
         {strength ? <RainCardSkeleton note={false} /> : null}
+        {strength ? <ClutchCardSkeleton /> : null}
         {manage ? null : (
           <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
             <h2 className="font-semibold">{t(entered ? 'standings.season.title' : 'standings.title')}</h2>
@@ -104,7 +111,7 @@ export const DetailSkeleton = ({
         {tab === 'rounds' ? (
           <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
             <table className="w-full border-collapse text-sm">
-              <RoundTableHead career={entered} />
+              <RoundTableHead dated={dated} career={entered} />
               <tbody>
                 {slots(ROUND_SKELETON).map((at) => (
                   <tr key={at} className="border-t first:border-t-0">
@@ -116,7 +123,7 @@ export const DetailSkeleton = ({
                         <Shimmer className="h-3 w-36" />
                       </div>
                     </td>
-                    {entered ? <td className="py-2.5 pr-3"><Shimmer className="h-3 w-20" /></td> : null}
+                    {dated ? <td className="py-2.5 pr-3"><Shimmer className="h-3 w-20" /></td> : null}
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2">
                         <FormatStripSkeleton />

@@ -1,4 +1,5 @@
 import { CarIcon, NewspaperIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -12,7 +13,6 @@ import { useCarNames } from '@/hooks';
 import { useFormat } from '@/i18n';
 import { CONTRACT_ACCENT } from '@/lib/accents';
 import type { InboxItem } from '@/lib/inbox';
-import { path } from '@/lib/routes';
 
 interface MarketReaderProps {
   /**
@@ -28,16 +28,16 @@ interface MarketReaderProps {
    */
   year: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A season's market as it opens: every seat a privateer sells in a
 // championship open to the player, the cheapest first, each opening its
 // championship - where A team's seat buys it.
 export const MarketReader = ({
-  career, item, year, onUnread,
+  career, item, year, tools,
 }: MarketReaderProps) => {
   const { t } = useTranslation();
   const { formatMoney } = useFormat();
@@ -50,8 +50,7 @@ export const MarketReader = ({
       chips={<Badge className={CONTRACT_ACCENT}>{t('inbox.chip.market')}</Badge>}
       arrived={mail.arrived}
       title={newsSubject(mail, year, t) ?? ''}
-      onUnread={onUnread}
-      link={{ to: path.championships(), label: t('nav.championships') }}
+      tools={tools}
     >
       <Sender from={mail.from ?? { role: 'paddock' }} driver={career.driver.name} accent={CONTRACT_ACCENT} icon={NewspaperIcon} />
 

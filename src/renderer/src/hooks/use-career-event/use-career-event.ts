@@ -125,6 +125,9 @@ export const useCareerEvent = (
     setRain: (rain) => command(() => invoke('career:rain', {
       series, round, edition: view?.edition ?? edition, rain,
     })),
+    setClutch: (clutch) => command(() => invoke('career:clutch', {
+      series, round, edition: view?.edition ?? edition, clutch,
+    })),
     // Shown at once and kept behind it, never holding the buttons, so a step
     // can be typed or clicked through; the round is read once the last lands.
     setStrength: (strength) => {

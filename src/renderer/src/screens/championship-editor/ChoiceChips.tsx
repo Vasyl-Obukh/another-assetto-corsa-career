@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 import { cn } from '@/lib/utils.ts';
 
 interface ChoiceChipsProps<T extends string | number> {
@@ -25,7 +27,17 @@ interface ChoiceChipsProps<T extends string | number> {
    * @param option The choice
    * @returns Its accent classes
    */
-  accentOf?: (option: T) => string;
+  accentOf?: (option: T) => string | undefined;
+  /**
+   * The picture before one choice's name.
+   * @param option The choice
+   * @returns Its icon, or null for none
+   */
+  iconOf?: (option: T) => LucideIcon | null;
+  /**
+   * Whether the choices share the whole width evenly.
+   */
+  wide?: boolean;
   /**
    * Whether it cannot be changed just now.
    */
@@ -48,11 +60,19 @@ interface ChoiceChipsProps<T extends string | number> {
  * would hide what the options are.
  */
 export const ChoiceChips = <T extends string | number>({
-  label, options, value, labelOf, accentOf, disabled, unavailable, onChange,
+  label, options, value, labelOf, accentOf, iconOf, wide, disabled, unavailable, onChange,
 }: ChoiceChipsProps<T>) => (
-  <div role="radiogroup" aria-label={label} className="inline-flex w-fit flex-wrap gap-0.5 rounded-lg border p-0.5">
+  <div
+    role="radiogroup"
+    aria-label={label}
+    className={cn(
+      'gap-0.5 rounded-lg border p-0.5',
+      wide ? 'grid w-full auto-cols-fr grid-flow-col' : 'inline-flex w-fit flex-wrap',
+    )}
+  >
     {options.map((option) => {
       const chosen = option === value;
+      const Icon = iconOf?.(option) ?? null;
 
       return (
         <button
@@ -63,11 +83,13 @@ export const ChoiceChips = <T extends string | number>({
           disabled={disabled || unavailable?.(option)}
           className={cn(
             'rounded-md px-2.5 py-1 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+            iconOf && 'inline-flex items-center justify-center gap-1.5',
             !chosen && 'text-muted-foreground hover:bg-accent hover:text-foreground',
             chosen && (accentOf?.(option) ?? 'bg-card text-foreground shadow-sm ring-1 ring-border'),
           )}
           onClick={() => onChange(option)}
         >
+          {Icon ? <Icon className="size-4 shrink-0" /> : null}
           {labelOf(option)}
         </button>
       );

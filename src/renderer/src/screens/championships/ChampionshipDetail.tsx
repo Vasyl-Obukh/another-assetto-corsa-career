@@ -15,6 +15,7 @@ import { EditionSwitcher } from './EditionSwitcher.tsx';
 import { EnterChampionship } from './EnterChampionship.tsx';
 import { OfferNote } from './OfferNote.tsx';
 import { RoundTable } from './RoundTable.tsx';
+import { SeasonClutch } from './SeasonClutch.tsx';
 import { SeasonRain } from './SeasonRain.tsx';
 import { SeasonRules } from './SeasonRules.tsx';
 import { SeasonStrength } from './SeasonStrength.tsx';
@@ -114,6 +115,13 @@ export const ChampionshipDetail = ({ manage = false, standalone = false }: Champ
       round: rounds[at], number: at + 1, date: event.date, underway: (event.sessions?.length ?? 0) > 0,
     };
   };
+  // An edition entered dates its own rounds; one that is not is on the calendar
+  // all the same, which covers the current season alone.
+  const dated = !manage && slot !== null && (entered !== null || !closed);
+  const planned = entered?.events ?? career.calendar?.events.filter((one) => (
+    one.series === id && (one.edition === edition || editions === 1)
+  )) ?? [];
+  const dates = dated ? new Map(planned.map((one) => [one.round, one.date])) : null;
   const live = !manage && !closed;
   const ahead = live && entered ? entered.events.filter((one) => one.status === 'scheduled') : [];
   // In a career, its own next round the install can race, past any it cannot;
@@ -220,6 +228,7 @@ export const ChampionshipDetail = ({ manage = false, standalone = false }: Champ
       {loading ? (
         <DetailSkeleton
           entered={entered !== null}
+          dated={dated}
           enterable={!manage && entered === null}
           manage={manage}
           strength={adjustable}
@@ -294,6 +303,14 @@ export const ChampionshipDetail = ({ manage = false, standalone = false }: Champ
                 onChange={(rain) => { void career.setRain(id, entered.edition, rain); }}
               />
             ) : null}
+            {adjustable && entered ? (
+              <SeasonClutch
+                entry={entered}
+                run={run}
+                busy={career.busy}
+                onChange={(clutch) => { void career.setClutch(id, entered.edition, clutch); }}
+              />
+            ) : null}
             {table && mine && results.results ? (
               <SeasonSummary
                 season={mine}
@@ -352,6 +369,7 @@ export const ChampionshipDetail = ({ manage = false, standalone = false }: Champ
               <RoundTable
                 listing={listing}
                 entered={entered}
+                dates={dates}
                 season={table}
                 playerName={playerName}
                 next={next?.round.id}

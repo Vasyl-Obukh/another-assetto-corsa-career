@@ -14,6 +14,7 @@ import type {
   CarSource,
   ClassificationOrigin,
   Climate,
+  ClutchInput,
   Discipline,
   EventStatus,
   InvitationState,
@@ -698,3 +699,14 @@ export const RAIN_ACCENT = {
   allowed: 'border-transparent bg-weather-wet text-weather-wet-foreground',
   notAllowed: 'border-transparent bg-weather-dry text-weather-dry-foreground',
 } as const;
+
+/**
+ * Which clutch a race is driven with.
+ *
+ * Read by Settings, where both are bound, and by the Clutch card of a
+ * championship, a round and a race event.
+ */
+export const CLUTCH_ACCENT = {
+  pedals: 'border-transparent bg-clutch-pedals text-clutch-pedals-foreground',
+  wheel: 'border-transparent bg-clutch-wheel text-clutch-wheel-foreground',
+} as const satisfies Record<ClutchInput, string>;

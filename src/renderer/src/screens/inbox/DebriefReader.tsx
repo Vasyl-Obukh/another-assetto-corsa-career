@@ -1,4 +1,5 @@
 import { HeadsetIcon, TrophyIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { roundLink } from './utils.ts';
@@ -28,16 +29,16 @@ interface DebriefReaderProps {
    */
   run: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A round the player drove, as their engineer reports it: a few sentences,
 // a row a qualifying and race with places in the class, then where the
 // championship stands and what comes next.
 export const DebriefReader = ({
-  career, item, run, onUnread,
+  career, item, run, tools,
 }: DebriefReaderProps) => {
   const { t } = useTranslation();
   const { formatDay, formatDayShort, formatNumber } = useFormat();
@@ -62,8 +63,7 @@ export const DebriefReader = ({
       )}
       arrived={mail.arrived}
       title={debriefSubject(debrief, t)}
-      onUnread={onUnread}
-      link={{ to: link, label: t('inbox.news.open.round') }}
+      tools={tools}
     >
       <Sender from={mail.from ?? { role: 'engineer' }} driver={career.driver.name} accent={DEBRIEF_ACCENT} icon={HeadsetIcon} />
 

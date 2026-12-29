@@ -9,7 +9,9 @@ import {
   Card, CardContent, CardHeader, CardTitle,
 } from '@/components/ui/card.tsx';
 import { slots } from '@/lib/slots.ts';
-import { BriefTile, RacedStrengthSkeleton, StrengthCardSkeleton } from '@/screens/event';
+import {
+  BriefTile, ClutchCardSkeleton, RacedStrengthSkeleton, StrengthCardSkeleton,
+} from '@/screens/event';
 
 interface RaceEventSkeletonProps {
   /**
@@ -85,7 +87,7 @@ export const RaceEventSkeleton = ({ phase }: RaceEventSkeletonProps) => {
           </Card>
         ) : null}
         {phase === 'running' ? <StrengthCardSkeleton label={t('strength.race')} /> : null}
-        {phase === 'finished' ? <RacedStrengthSkeleton rows={EVENT_ROW_SKELETON} /> : null}
+        {phase === 'finished' ? <RacedStrengthSkeleton rows={EVENT_ROW_SKELETON} /> : <ClutchCardSkeleton />}
       </aside>
 
       <div className="flex min-w-0 flex-col gap-4">

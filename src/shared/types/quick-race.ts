@@ -8,6 +8,7 @@
 // and class positions without any of them being written twice.
 
 import type { EventSession } from './career.ts';
+import type { ClutchChoice } from './clutch.ts';
 import type { EventPlan, LaunchRecord } from './event.ts';
 import type { RaceStatus } from './race-run.ts';
 import type { Conditions, GridEntry, SessionDefinition } from './race.ts';
@@ -117,6 +118,10 @@ export interface QuickRace {
    * What the race allows, and what it does about the rules being broken.
    */
   regulations?: Regulations;
+  /**
+   * Which clutch it is driven with, absent for the one the car needs.
+   */
+  clutch?: ClutchChoice;
   /**
    * The sessions, in the order they run. Each is a launch of its own.
    */

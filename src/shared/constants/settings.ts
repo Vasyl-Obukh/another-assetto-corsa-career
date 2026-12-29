@@ -122,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weatherSystem: 'none',
   allowedWeather: [...DEFAULT_ALLOWED_WEATHER],
   drivingAids: {},
+  clutch: { pedals: null, wheel: null },
   opponents: { ...DEFAULT_OPPONENTS },
   addedContent: { cars: [], tracks: [] },
   carPrices: {},

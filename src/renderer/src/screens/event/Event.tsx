@@ -13,6 +13,7 @@ import { EventHeadSkeleton } from './EventHeadSkeleton.tsx';
 import { EventSessionList } from './EventSessionList.tsx';
 import { EventSkeleton } from './EventSkeleton.tsx';
 import { HistoricSeatPanel } from './HistoricSeatPanel.tsx';
+import { RoundClutch } from './RoundClutch.tsx';
 import { RoundRain } from './RoundRain.tsx';
 import { RoundRating } from './RoundRating.tsx';
 import { RoundSponsors } from './RoundSponsors.tsx';
@@ -32,7 +33,7 @@ import {
 import { Badge } from '@/components/ui/badge.tsx';
 import { Card, CardContent } from '@/components/ui/card.tsx';
 import {
-  useCareerEvent, useChampionshipResults, usePageName, usePlayerName, useRaceStatus, useSkipRound,
+  useCareerEvent, useChampionshipResults, usePageName, usePlayerName, useRaceStatus, useResultsAhead, useSkipRound,
 } from '@/hooks';
 import { useFormat, WordingKind } from '@/i18n';
 import { DISCIPLINE_ACCENT, DISCIPLINE_DOT } from '@/lib/accents';
@@ -85,6 +86,7 @@ export const Event = () => {
   const skip = useSkipRound(path.event({ series, round }, asked));
 
   const { view } = event;
+  useResultsAhead(view?.sessions);
   // One card for the page and its skip alike.
   const error = event.error ?? skip.error;
   // Exactly where main would refuse the launch for want of the content.
@@ -297,6 +299,15 @@ export const Event = () => {
                 championship={historic ? null : path.championship({ id: view.series }, run)}
                 busy={event.busy}
                 onChange={(rain) => { void event.setRain(rain); }}
+              />
+            ) : null}
+            {view.entered && view.clutch ? (
+              <RoundClutch
+                clutch={view.clutch}
+                car={view.entered.car.model}
+                championship={historic ? null : path.championship({ id: view.series }, run)}
+                busy={event.busy}
+                onChange={(clutch) => { void event.setClutch(clutch); }}
               />
             ) : null}
           </aside>

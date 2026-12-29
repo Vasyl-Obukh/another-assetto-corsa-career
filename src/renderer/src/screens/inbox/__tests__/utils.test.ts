@@ -11,6 +11,7 @@ import {
   feePerRound,
   folderOf,
   invitationRung,
+  mailLink,
   offerEdition,
   offerLink,
   offerSenders,
@@ -114,6 +115,7 @@ describe('renderer/screens/inbox/utils', () => {
   describe('folderOf', () => {
     it('reads the folder a URL names', () => {
       expect(folderOf('all')).toBe('all');
+      expect(folderOf('important')).toBe('important');
       expect(folderOf('unread')).toBe('unread');
       expect(folderOf('awaiting')).toBe('awaiting');
       expect(folderOf('invitation')).toBe('invitation');
@@ -193,6 +195,59 @@ describe('renderer/screens/inbox/utils', () => {
 
     it('links nothing when the season no longer holds the event', () => {
       expect(eventLink(career(1), item(0, false))).toBeNull();
+    });
+  });
+
+  describe('mailLink', () => {
+    const run = {
+      series: 'cup', seriesName: 'Sunday Cup', season: 1, edition: 0, editions: 1,
+    };
+
+    /**
+     * A mail about something other than an event.
+     * @param over What it is about
+     * @returns The item
+     */
+    const about = (over: object): InboxItem => ({
+      ...item(1, false), mail: { id: 'mail', season: 1, ...over } as unknown as Mail,
+    });
+
+    it("opens an invitation's event, and nothing once the season has let it go", () => {
+      expect(mailLink(career(2), item(1), t)).toEqual({
+        to: path.event({ series: 'monaco 1967', round: 'r1' }), label: 'inbox.menu.open',
+      });
+      expect(mailLink(career(2), item(1, false), t)).toBeNull();
+    });
+
+    it("opens a seat offer's championship", () => {
+      const offer = seatOffer();
+
+      expect(mailLink(TWO_SEASONS, offering([offer]), t)).toEqual({
+        to: offerLink(TWO_SEASONS, offer), label: 'inbox.offer.reply.open',
+      });
+    });
+
+    it("opens the championship a team writes about, worded for its kind of news", () => {
+      const to = offerLink(TWO_SEASONS, run);
+
+      expect(mailLink(TWO_SEASONS, about({ notice: { ...run, kind: 'welcome' } }), t))
+        .toEqual({ to, label: 'inbox.news.open.championship' });
+      expect(mailLink(TWO_SEASONS, about({ notice: run }), t)).toEqual({ to, label: 'inbox.offer.reply.open' });
+    });
+
+    it("opens a debrief's round and a championship result's review", () => {
+      const debrief = { ...run, round: 'r1' };
+
+      expect(mailLink(TWO_SEASONS, about({ debrief }), t))
+        .toEqual({ to: roundLink(TWO_SEASONS, debrief), label: 'inbox.news.open.round' });
+      expect(mailLink(TWO_SEASONS, about({ results: run }), t))
+        .toEqual({ to: reviewLink(run), label: 'inbox.news.open.review' });
+    });
+
+    it('opens the rating for a rung moved, and the championships for the market', () => {
+      expect(mailLink(TWO_SEASONS, about({ rung: {} }), t)).toEqual({ to: path.rating(), label: 'home.rating.open' });
+      expect(mailLink(TWO_SEASONS, about({ market: {} }), t))
+        .toEqual({ to: path.championships(), label: 'nav.championships' });
     });
   });
 

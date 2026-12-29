@@ -1,6 +1,6 @@
 import { CheckCheckIcon, MailOpenIcon } from 'lucide-react';
 import {
-  useEffect, useMemo, useState,
+  useEffect, useMemo, useRef, useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -10,6 +10,7 @@ import { DebriefReader } from './DebriefReader.tsx';
 import { InboxRail } from './InboxRail.tsx';
 import { MailList } from './MailList.tsx';
 import { MailReader } from './MailReader.tsx';
+import { MailTools } from './MailTools.tsx';
 import { MarketReader } from './MarketReader.tsx';
 import { NoticeReader } from './NoticeReader.tsx';
 import { OfferReader } from './OfferReader.tsx';
@@ -18,8 +19,9 @@ import { RungReader } from './RungReader.tsx';
 import { SponsorNewsReader } from './SponsorNewsReader.tsx';
 import { SponsorReader } from './SponsorReader.tsx';
 import { TeamNewsReader } from './TeamNewsReader.tsx';
+import type { MailActions } from './types.ts';
 import {
-  carModels, eventLink, folderOf, invitationRung, offerEdition, offerLink, pageNumber, runName,
+  carModels, eventLink, folderOf, invitationRung, mailLink, offerEdition, offerLink, pageNumber, runName,
 } from './utils.ts';
 import type { MailAnswer, OfferPick } from '../../../../shared/types';
 import { historicFeeOf } from '../../../../shared/utils/entry-fees';
@@ -31,7 +33,7 @@ import { useFormat } from '@/i18n';
 import {
   INBOX_PAGE_SIZE, inboxItems, inFolder, matchesSearch,
 } from '@/lib/inbox';
-import type { InboxFolder } from '@/lib/inbox';
+import type { InboxFolder, InboxItem } from '@/lib/inbox';
 import { invoke, toDisplayableError } from '@/lib/ipc';
 import { MAIL_PARAM } from '@/lib/routes';
 
@@ -76,15 +78,20 @@ export const Inbox = () => {
   const market = selected?.mail.market ?? null;
   const run = career && selected ? runName(career, selected, t) : '';
 
-  // Opening a mail reads it. Marked unread again, it is closed as it is, so
-  // this never opens it straight back.
+  // Opening a mail reads it, once each time it is opened. A mail marked unread
+  // is still open for a moment - the router closes it in a transition, which
+  // main's answer can beat - and must not be read again by it.
+  const shownId = selected?.mail.id ?? null;
   const unopened = selected !== null && !selected.mail.opened ? selected.mail.id : null;
+  const read = useRef<string | null>(null);
   useEffect(() => {
+    if (read.current === shownId) return;
+    read.current = shownId;
     if (unopened === null) return;
     invoke('career:markMail', { mail: unopened, opened: true }).catch((thrown: unknown) => {
       setError(toDisplayableError(thrown));
     });
-  }, [unopened]);
+  }, [shownId, unopened]);
 
   if (!career) return null;
 
@@ -119,13 +126,20 @@ export const Inbox = () => {
     mail: id, answer: reply, ...(offer ? { offer } : {}), ...(backed ? { backed } : {}),
   }));
   /**
-   * Marks the mail open unread again, and closes it.
-   * @param id The mail
+   * What a mail's flag and menu do to it. Marking the open mail unread closes
+   * it.
+   * @param item The mail
+   * @returns Its actions
    */
-  const markUnread = (id: string): void => {
-    show({ [MAIL_PARAM]: null });
-    command(() => invoke('career:markMail', { mail: id, opened: false }));
-  };
+  const actionsOf = (item: InboxItem): MailActions => ({
+    link: mailLink(career, item, t),
+    onOpened: (opened) => {
+      if (!opened && item.mail.id === open) show({ [MAIL_PARAM]: null });
+      command(() => invoke('career:markMail', { mail: item.mail.id, opened }));
+    },
+    onImportant: (important) => command(() => invoke('career:markMail', { mail: item.mail.id, important })),
+  });
+  const tools = selected ? <MailTools mail={selected.mail} actions={actionsOf(selected)} /> : null;
 
   // What declining a seat offer or an invitation is asked as.
   const declineTitle = seat
@@ -175,6 +189,7 @@ export const Inbox = () => {
           onSearch={(next) => { setSearch(next); show({ [PAGE_PARAM]: null }); }}
           onPage={(next) => show({ [PAGE_PARAM]: next === 1 && !open ? null : String(next) })}
           onOpen={(id) => show({ [MAIL_PARAM]: id })}
+          actionsOf={actionsOf}
         />
         {selected && seat ? (
           <OfferReader
@@ -186,7 +201,7 @@ export const Inbox = () => {
             busy={busy}
             onAccept={(offer, backed) => answer(selected.mail.id, 'accepted', { entry: offer.entry, team: offer.team }, backed)}
             onDecline={() => setDeclining(true)}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && notice?.kind ? (
@@ -195,7 +210,7 @@ export const Inbox = () => {
             item={{ ...selected, mail: { ...selected.mail, notice } }}
             run={run}
             link={offerLink(career, notice)}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && debrief ? (
@@ -203,7 +218,7 @@ export const Inbox = () => {
             career={career}
             item={{ ...selected, mail: { ...selected.mail, debrief } }}
             run={run}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && results ? (
@@ -211,14 +226,14 @@ export const Inbox = () => {
             career={career}
             item={{ ...selected, mail: { ...selected.mail, results } }}
             run={run}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && rung ? (
           <RungReader
             career={career}
             item={{ ...selected, mail: { ...selected.mail, rung } }}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && market ? (
@@ -226,7 +241,7 @@ export const Inbox = () => {
             career={career}
             item={{ ...selected, mail: { ...selected.mail, market } }}
             year={run}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && notice && !notice.kind ? (
@@ -235,7 +250,7 @@ export const Inbox = () => {
             item={{ ...selected, mail: { ...selected.mail, notice } }}
             edition={offerEdition(career, notice, t)}
             link={offerLink(career, notice)}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && sponsor ? (
@@ -245,14 +260,14 @@ export const Inbox = () => {
             busy={busy}
             onSign={() => answer(selected.mail.id, 'accepted')}
             onDecline={() => setDeclining(true)}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && news ? (
           <SponsorNewsReader
             career={career}
             item={{ ...selected, mail: { ...selected.mail, sponsorNews: news } }}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected && !seat && !notice && !sponsor && !news && !debrief && !results && !rung && !market ? (
@@ -264,7 +279,7 @@ export const Inbox = () => {
             busy={busy}
             onAccept={() => answer(selected.mail.id, 'accepted')}
             onDecline={() => setDeclining(true)}
-            onUnread={() => markUnread(selected.mail.id)}
+            tools={tools}
           />
         ) : null}
         {selected ? null : (

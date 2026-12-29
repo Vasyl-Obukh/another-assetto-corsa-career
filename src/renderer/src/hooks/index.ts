@@ -37,6 +37,9 @@ export type {
 export type { ChampionshipState } from './use-championship/index.ts';
 export { useChampionships } from './use-championships/index.ts';
 export type { ChampionshipsState } from './use-championships/index.ts';
+export { useClutchForCar } from './use-clutch-for-car/index.ts';
+export { useClutchInputs } from './use-clutch-inputs/index.ts';
+export type { ClutchInputsState } from './use-clutch-inputs/index.ts';
 export { useCmArguments } from './use-cm-arguments/index.ts';
 export type { CmArgumentsState } from './use-cm-arguments/index.ts';
 export { useDebouncedValue } from './use-debounced-value/index.ts';
@@ -67,6 +70,7 @@ export { useMailToasts } from './use-mail-toasts/index.ts';
 export type { RaceStatusState } from './use-race-status/index.ts';
 export { useResult } from './use-result/index.ts';
 export type { ResultDetail } from './use-result/index.ts';
+export { useResultsAhead } from './use-results-ahead/index.ts';
 export { useResults } from './use-results/index.ts';
 export type { ResultsState } from './use-results/index.ts';
 export { useRoundCosts } from './use-round-costs/index.ts';

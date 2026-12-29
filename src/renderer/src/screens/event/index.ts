@@ -1,4 +1,6 @@
 export { BriefTile } from './BriefTile.tsx';
+export { ClutchCard } from './ClutchCard.tsx';
+export { ClutchCardSkeleton } from './ClutchCardSkeleton.tsx';
 export { EnterPanel } from './EnterPanel.tsx';
 export { EnterPanelSkeleton } from './EnterPanelSkeleton.tsx';
 export { EntryPanel } from './EntryPanel.tsx';

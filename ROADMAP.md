@@ -3563,6 +3563,17 @@ class, not only this championship's. Mockup: `mockups/teams-from-championship.ht
 
 ---
 
+## Two clutches
+
+- [x] Settings binds a clutch on the pedals and one on the wheel, by pressing it
+      or copied from Content Manager
+- [x] Auto, Pedals or Wheel per championship, round and quick race, shown once
+      both are bound; Auto goes by the car's `SUPPORTS_SHIFTER`
+- [x] The one a race needs is written to `controls.ini` for its launch, and the
+      player's own put back after
+- [ ] Bind both by pressing them on a real wheel and pedals
+- [x] Tests, after review
+
 ## Later
 
 - **Living world**: ~1300 simulated drivers with their own careers, retirements,

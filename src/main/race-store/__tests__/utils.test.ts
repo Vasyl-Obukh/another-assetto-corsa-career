@@ -7,7 +7,7 @@ import type {
   EventState, RaceDefinition, RaceOut, RaceSetup, ResultRecord, Track,
 } from '../../../shared/types/index.ts';
 import {
-  isArchiveName, progressOf, readJson, readRecord, sameEvent, slotHolds, withLayout, withLevelsOf, writeJson,
+  isArchiveName, progressOf, readJson, readRecord, sameEvent, saveJson, slotHolds, withLayout, withLevelsOf, writeJson,
 } from '../utils.ts';
 
 jest.mock('node:fs/promises');
@@ -77,6 +77,15 @@ describe('main/race-store/utils', () => {
 
       await expect(readJson(FILE)).resolves.toBeNull();
       expect(console.warn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('saveJson', () => {
+    it('throws when the write fails, putting nothing in place', async () => {
+      writeFileMock.mockRejectedValueOnce(new Error('ENOSPC'));
+
+      await expect(saveJson(FILE, {})).rejects.toThrow('ENOSPC');
+      expect(renameMock).not.toHaveBeenCalled();
     });
   });
 

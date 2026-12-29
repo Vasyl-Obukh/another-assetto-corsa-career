@@ -33,7 +33,15 @@ interface RoundTableRowProps {
    */
   number: number;
   /**
-   * Whether the table has a career's columns - a date and the player's results.
+   * Whether the table has a column of dates.
+   */
+  dated: boolean;
+  /**
+   * The round's day, as an ISO date, once the calendar has said it.
+   */
+  date?: string;
+  /**
+   * Whether the career is in the championship, which adds the player's results.
    */
   career: boolean;
   /**
@@ -76,7 +84,7 @@ interface RoundTableRowProps {
 }
 
 export const RoundTableRow = ({
-  listing, round, number, career, event, column, entry, playerSeat, car, playerName, next, onOpen,
+  listing, round, number, dated, date, career, event, column, entry, playerSeat, car, playerName, next, onOpen,
 }: RoundTableRowProps) => {
   const { t } = useTranslation();
   const { formatDay, formatMoney, formatNumber } = useFormat();
@@ -137,9 +145,9 @@ export const RoundTableRow = ({
         </div>
       </td>
 
-      {career ? (
+      {dated ? (
         <td className="py-2.5 pr-3 align-middle whitespace-nowrap text-muted-foreground">
-          {event ? formatDay(event.date) : null}
+          {date ? formatDay(date) : null}
         </td>
       ) : null}
 

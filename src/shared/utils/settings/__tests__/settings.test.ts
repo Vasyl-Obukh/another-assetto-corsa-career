@@ -390,6 +390,10 @@ describe('shared/utils/settings', () => {
       expect(migrated.paths).not.toBe(DEFAULT_SETTINGS.paths);
     });
 
+    it('reads a file from before the clutches as having neither', () => {
+      expect(readSettings({ version: 1 }).clutch).toEqual({ pedals: null, wheel: null });
+    });
+
     it('reads a complete file through unchanged', () => {
       const stored = {
         version: 1,
@@ -398,6 +402,12 @@ describe('shared/utils/settings', () => {
         weatherSystem: 'pure',
         allowedWeather: [15, 7],
         drivingAids: { abs: 2, idealLine: true },
+        clutch: {
+          pedals: {
+            instance: '{A}', product: '{B}', device: 'Pedals', axle: 3, min: 1, max: -1, gamma: 1,
+          },
+          wheel: null,
+        },
         opponents: { strength: 95, aggression: 40 },
         addedContent: { cars: ['my_car'], tracks: ['my_track'] },
         carPrices: { my_car: 85_000 },

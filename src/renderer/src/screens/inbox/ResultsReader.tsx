@@ -1,4 +1,5 @@
 import { BriefcaseIcon, TrophyIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { reviewLink } from './utils.ts';
@@ -26,16 +27,16 @@ interface ResultsReaderProps {
    */
   run: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // How an edition ended: under contract from the team's boss, with the
 // teammate and the teams' table, on the player's own from the organisers. The
 // player's place, what it paid, the top of the class's table and the review.
 export const ResultsReader = ({
-  career, item, run, onUnread,
+  career, item, run, tools,
 }: ResultsReaderProps) => {
   const { t } = useTranslation();
   const { formatMoney, formatNumber } = useFormat();
@@ -77,8 +78,7 @@ export const ResultsReader = ({
       chips={<Badge className={RESULTS_ACCENT}>{t('inbox.chip.results')}</Badge>}
       arrived={mail.arrived}
       title={newsSubject(mail, run, t) ?? ''}
-      onUnread={onUnread}
-      link={{ to: link, label: t('inbox.news.open.review') }}
+      tools={tools}
     >
       <Sender
         from={from}

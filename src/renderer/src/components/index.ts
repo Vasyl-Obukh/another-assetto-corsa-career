@@ -34,6 +34,7 @@ export {
 export { CarPicker, CarSetPicker, TrackPicker } from './content-picker/index.ts';
 export type { ContentImageProps } from './content-image/index.ts';
 export { ContentCard, ContentStats } from './content-card/index.ts';
+export { CLUTCH_ICON, ClutchChip, PedalsIcon } from './clutch/index.ts';
 export { ConfirmDialog } from './ConfirmDialog.tsx';
 export { ContentIssues } from './content-issues/index.ts';
 export { DetailPanel } from './DetailPanel.tsx';

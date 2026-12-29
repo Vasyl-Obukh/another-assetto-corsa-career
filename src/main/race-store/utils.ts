@@ -34,13 +34,24 @@ export const readJson = async <T>(file: string): Promise<T | null> => {
  * Writes a JSON file through a temporary name, so a crash cannot truncate it.
  * @param file Absolute path to write to
  * @param value The value to serialise
+ * @returns Resolves once the file is in place
+ * @throws When it could not be written
+ */
+export const saveJson = async (file: string, value: unknown): Promise<void> => {
+  const tmp = `${file}.tmp`;
+  await writeFile(tmp, JSON.stringify(value, null, 2), 'utf8');
+  await rename(tmp, file);
+};
+
+/**
+ * Writes a JSON file whose loss is not worth stopping for.
+ * @param file Absolute path to write to
+ * @param value The value to serialise
  * @returns Resolves once the file is in place, or once the failure is logged
  */
 export const writeJson = async (file: string, value: unknown): Promise<void> => {
-  const tmp = `${file}.tmp`;
   try {
-    await writeFile(tmp, JSON.stringify(value, null, 2), 'utf8');
-    await rename(tmp, file);
+    await saveJson(file, value);
   } catch (error) {
     console.error(`Could not save ${file}.`, error);
   }

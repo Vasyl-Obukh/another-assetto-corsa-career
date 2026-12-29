@@ -1,5 +1,5 @@
 import type {
-  LaunchRecord, QuickRace, QuickRaceArchives, QuickRaceView,
+  ClutchChoice, LaunchRecord, QuickRace, QuickRaceArchives, QuickRaceView,
 } from '../../shared/types/index.ts';
 
 /**
@@ -94,6 +94,14 @@ export interface QuickRaceStore {
    * @throws AppError when the step moves the AI further than a step may
    */
   strength(id: string, strength: number): Promise<QuickRaceView>;
+  /**
+   * Says which clutch a race is driven with. Read at every launch, so it
+   * reaches the next session.
+   * @param id The race
+   * @param clutch The choice
+   * @returns Its view
+   */
+  clutch(id: string, clutch: ClutchChoice): Promise<QuickRaceView>;
   /**
    * Subscribes to any race changing, a launch of one landing included.
    * @param listener Called with every race whenever any of them changes

@@ -1,4 +1,5 @@
 import { ChevronDownIcon, MedalIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -25,15 +26,15 @@ interface RungReaderProps {
    */
   item: InboxItem & { mail: { rung: RungNews } };
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A rung opened, or lost as a season closed, as the categorisation panel
 // writes it - worded as Home's banner, which it stands beside rather than
 // replaces.
-export const RungReader = ({ career, item, onUnread }: RungReaderProps) => {
+export const RungReader = ({ career, item, tools }: RungReaderProps) => {
   const { t } = useTranslation();
   const { formatNumber } = useFormat();
   const { mail } = item;
@@ -50,8 +51,7 @@ export const RungReader = ({ career, item, onUnread }: RungReaderProps) => {
       )}
       arrived={mail.arrived}
       title={newsSubject(mail, '', t) ?? ''}
-      onUnread={onUnread}
-      link={{ to: path.rating(), label: t('home.rating.open') }}
+      tools={tools}
     >
       <Sender
         from={mail.from ?? { role: 'categorisation' }}

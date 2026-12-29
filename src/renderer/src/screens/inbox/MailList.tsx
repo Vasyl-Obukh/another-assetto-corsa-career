@@ -2,6 +2,7 @@ import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { MailRow } from './MailRow.tsx';
+import type { MailActions } from './types.ts';
 import { carModels, runName } from './utils.ts';
 import { useSlot } from '@/app';
 import { Button } from '@/components/ui/button.tsx';
@@ -51,12 +52,18 @@ interface MailListProps {
    * @param id The mail's id
    */
   onOpen: (id: string) => void;
+  /**
+   * What a mail's right-click menu does to it.
+   * @param item The mail
+   * @returns Its actions
+   */
+  actionsOf: (item: InboxItem) => MailActions;
 }
 
 // The middle of the inbox: a search, the mail of every season newest first
 // under the month it arrived in, thirty to a page.
 export const MailList = ({
-  items, any, search, page, selected, onSearch, onPage, onOpen,
+  items, any, search, page, selected, onSearch, onPage, onOpen, actionsOf,
 }: MailListProps) => {
   const { t } = useTranslation();
   const { formatMonth, formatNumber } = useFormat();
@@ -102,6 +109,7 @@ export const MailList = ({
                 edition={editionOf(item)}
                 selected={item.mail.id === selected}
                 onOpen={() => onOpen(item.mail.id)}
+                actions={actionsOf(item)}
               />
             ))}
           </div>

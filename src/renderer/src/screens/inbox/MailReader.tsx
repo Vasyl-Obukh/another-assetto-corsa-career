@@ -1,8 +1,9 @@
 import {
-  AlertTriangleIcon, CarIcon, ExternalLinkIcon, LandmarkIcon, MailIcon, MoreVerticalIcon, QuoteIcon,
+  AlertTriangleIcon, CarIcon, LandmarkIcon, QuoteIcon,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { MailStatusChip } from './MailStatusChip.tsx';
 import { ReplyBar } from './ReplyBar.tsx';
@@ -14,10 +15,6 @@ import {
   carPictureSources, ContentImage, HistoricChip, NationFlag,
 } from '@/components';
 import { Badge } from '@/components/ui/badge.tsx';
-import { Button } from '@/components/ui/button.tsx';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu.tsx';
 import { useInstalledTrack } from '@/hooks';
 import { useFormat, useLocalizedText } from '@/i18n';
 import { DISCIPLINE_ACCENT, HISTORIC_ACCENT } from '@/lib/accents';
@@ -56,21 +53,20 @@ interface MailReaderProps {
    */
   onDecline: () => void;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // One mail open beside the list: who it is from, the letter, the event it is
 // about at a glance, and its answer pinned to the foot.
 export const MailReader = ({
-  career, item, car, event, busy, onAccept, onDecline, onUnread,
+  career, item, car, event, busy, onAccept, onDecline, tools,
 }: MailReaderProps) => {
   const { t } = useTranslation();
   const describe = useLocalizedText();
   const description = describe(item.event?.description);
   const { formatDay, formatMoney } = useFormat();
-  const navigate = useNavigate();
   const { mail, entry, round } = item;
   const offer = mail.invitation;
   const name = item.event?.name ?? offer?.series ?? '';
@@ -106,25 +102,7 @@ export const MailReader = ({
             <Badge className={HISTORIC_ACCENT}>{t('inbox.chip.invitation')}</Badge>
             <MailStatusChip item={item} />
             <span className="ml-auto text-xs text-muted-foreground">{formatDay(mail.arrived)}</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={t('inbox.menu.label')}>
-                  <MoreVerticalIcon />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onUnread}>
-                  <MailIcon />
-                  {t('inbox.menu.unread')}
-                </DropdownMenuItem>
-                {event ? (
-                  <DropdownMenuItem onSelect={() => { void navigate(event); }}>
-                    <ExternalLinkIcon />
-                    {t('inbox.menu.open')}
-                  </DropdownMenuItem>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {tools}
           </div>
 
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">

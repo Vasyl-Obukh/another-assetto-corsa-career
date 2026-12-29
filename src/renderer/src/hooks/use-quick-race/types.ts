@@ -1,4 +1,4 @@
-import type { QuickRace, QuickRaceView } from '../../../../shared/types';
+import type { ClutchChoice, QuickRace, QuickRaceView } from '../../../../shared/types';
 import type { toDisplayableError } from '@/lib/ipc';
 
 /**
@@ -52,4 +52,11 @@ export interface QuickRaceState {
    * @returns Resolves once it has been kept
    */
   setStrength: (strength: number) => Promise<void>;
+  /**
+   * Says which clutch the race is driven with, which may change between
+   * sessions too.
+   * @param clutch The choice
+   * @returns Resolves once it has been kept
+   */
+  setClutch: (clutch: ClutchChoice) => Promise<void>;
 }

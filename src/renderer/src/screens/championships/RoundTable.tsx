@@ -13,6 +13,11 @@ interface RoundTableProps {
    */
   entered: SeasonEntry | null;
   /**
+   * Each round's day in the edition shown, as an ISO date by the round's id, or
+   * null on a page that dates nothing.
+   */
+  dates: ReadonlyMap<string, string> | null;
+  /**
    * The season so far, whose raced rounds name their winners - simulated ones
    * included, for a championship the career is not in.
    */
@@ -33,16 +38,17 @@ interface RoundTableProps {
 }
 
 // The season as a results sheet: one row per round, its event and how long
-// its races run, and in a career the date and where the player finished.
+// its races run, in a career its date, and where the player finished once they
+// are in it.
 export const RoundTable = ({
-  listing, entered, season, playerName, next, onOpen,
+  listing, entered, dates, season, playerName, next, onOpen,
 }: RoundTableProps) => {
   const career = entered !== null;
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
       <table className="w-full border-collapse text-sm">
-        <RoundTableHead career={career} />
+        <RoundTableHead dated={dates !== null} career={career} />
         <tbody>
           {listing.series.rounds.map((round, index) => (
             <RoundTableRow
@@ -50,6 +56,8 @@ export const RoundTable = ({
               listing={listing}
               round={round}
               number={index + 1}
+              dated={dates !== null}
+              date={dates?.get(round.id)}
               career={career}
               event={entered?.events.find((one) => one.round === round.id)}
               column={season?.rounds.find((one) => one.round.id === round.id)}

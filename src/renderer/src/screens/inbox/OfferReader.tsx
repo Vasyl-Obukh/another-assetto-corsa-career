@@ -1,8 +1,6 @@
-import {
-  BriefcaseIcon, ExternalLinkIcon, LifeBuoyIcon, MailIcon, MoreVerticalIcon,
-} from 'lucide-react';
+import { BriefcaseIcon, LifeBuoyIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 
 import { MailStatusChip } from './MailStatusChip.tsx';
 import { OfferCompare } from './OfferCompare.tsx';
@@ -13,10 +11,6 @@ import type { Career, SeatOffer } from '../../../../shared/types';
 import { seatBacker } from '../../../../shared/utils/sponsors';
 import { Callout } from '@/components';
 import { Badge } from '@/components/ui/badge.tsx';
-import { Button } from '@/components/ui/button.tsx';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu.tsx';
 import { useFormat } from '@/i18n';
 import { CONTRACT_ACCENT, DISCIPLINE_ACCENT, INVITATION_ACCENT } from '@/lib/accents';
 import { signedOffer } from '@/lib/inbox';
@@ -58,9 +52,9 @@ interface OfferReaderProps {
    */
   onDecline: () => void;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 /**
@@ -80,11 +74,10 @@ const byClass = (offers: readonly SeatOffer[]): SeatOffer[][] => {
 // side by side with what racing it on the player's own comes to - and the
 // answer pinned to the foot. Once accepted, the class signed for leads.
 export const OfferReader = ({
-  career, item, carName, edition, link, busy, onAccept, onDecline, onUnread,
+  career, item, carName, edition, link, busy, onAccept, onDecline, tools,
 }: OfferReaderProps) => {
   const { t } = useTranslation();
   const { formatDay, formatMoney } = useFormat();
-  const navigate = useNavigate();
   const { mail, offers } = item;
   const first = offers[0];
   if (!first || !item.status) return null;
@@ -114,23 +107,7 @@ export const OfferReader = ({
             <Badge className={CONTRACT_ACCENT}>{t('inbox.chip.offers', { count: offers.length })}</Badge>
             <MailStatusChip item={item} />
             <span className="ml-auto text-xs text-muted-foreground">{formatDay(mail.arrived)}</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={t('inbox.menu.label')}>
-                  <MoreVerticalIcon />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onUnread}>
-                  <MailIcon />
-                  {t('inbox.menu.unread')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => { void navigate(link); }}>
-                  <ExternalLinkIcon />
-                  {t('inbox.offer.reply.open')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {tools}
           </div>
 
           <div className="flex w-full max-w-6xl flex-col gap-5">

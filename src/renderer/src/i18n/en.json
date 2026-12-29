@@ -193,6 +193,19 @@
     "driverNameHint": "Leave this empty to race under whatever name Assetto Corsa picks.",
     "drivingAids": "Driving aids",
     "drivingAidsHint": "The aids you drive with in quick races, and in every career that does not set its own.",
+    "clutch": {
+      "hint": "Bind a clutch on the pedals and one on the wheel, and each race uses the one its car needs.",
+      "both": "With both set, championships, rounds and quick races let you choose between them.",
+      "notSet": "Not set",
+      "axis": "Axis {{number}}",
+      "reading": "Getting ready...",
+      "press": "Press the clutch and let it go",
+      "bind": "Bind",
+      "rebind": "Rebind",
+      "copy": "Copy from Content Manager",
+      "clear": "Clear",
+      "cancel": "Cancel"
+    },
     "contentManager": "Content Manager",
     "contentManagerHint": "Flags Content Manager reads when it starts. They live in its own Arguments.txt, so anything you put there by hand stays where it is.",
     "contentManagerRestart": "Content Manager reads these the next time it starts.",
@@ -3501,6 +3514,7 @@
     "search": "Search mail",
     "folder": {
       "all": "All mail",
+      "important": "Important",
       "unread": "Unread",
       "awaiting": "Awaiting reply"
     },
@@ -3597,7 +3611,10 @@
     },
     "menu": {
       "label": "Mail actions",
+      "read": "Mark as read",
       "unread": "Mark as unread",
+      "important": "Mark as important",
+      "unimportant": "Remove from important",
       "open": "Open the event"
     },
     "decline": {
@@ -4243,6 +4260,24 @@
       "seatFree": "One seat at a time"
     },
     "climbed": "{{rung}}'s figures since {{day}}"
+  },
+  "clutch": {
+    "title": "Clutch",
+    "choice": {
+      "auto": "Auto",
+      "pedals": "Pedals",
+      "wheel": "Wheel"
+    },
+    "asContentManager": "As set in Content Manager",
+    "followsSeason": "As the season sets it",
+    "season": {
+      "auto": "Auto this season.",
+      "pedals": "Pedals this season.",
+      "wheel": "Wheel this season."
+    },
+    "change": "Change it",
+    "ownRounds": "Rounds set on their own",
+    "reset": "Reset"
   },
   "rain": {
     "title": "Wet weather",

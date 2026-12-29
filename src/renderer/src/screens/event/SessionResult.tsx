@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ALL_CLASSES, RESULT_SKELETON } from './constants.ts';
+import { ALL_CLASSES } from './constants.ts';
 import { ResultTableSkeleton } from './ResultTableSkeleton.tsx';
 import { shareOf, shortLaps } from './utils.ts';
 import { DRIVER_STRENGTH_SPREAD } from '../../../../shared/constants';
@@ -213,7 +213,7 @@ export const SessionResult = ({
         <ResultTableSkeleton
           strip={!mine}
           race={race}
-          rows={rows.length > 0 ? rows.length : RESULT_SKELETON}
+          rows={rows.length > 0 ? rows.length : view.grid.length}
           points={pays}
           classes={multi}
         />

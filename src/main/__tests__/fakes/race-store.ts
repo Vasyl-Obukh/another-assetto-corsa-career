@@ -1,7 +1,7 @@
 import { fake } from './fake.ts';
 import { AppError } from '../../../shared/errors/index.ts';
 import type {
-  LaunchRecord, RaceDefinition, RaceSetup,
+  ClutchChoice, LaunchRecord, RaceDefinition, RaceSetup,
 } from '../../../shared/types/index.ts';
 import type { RaceProgress, RaceStore } from '../../race-store/index.ts';
 
@@ -28,6 +28,10 @@ export interface FakeRaceStore extends RaceStore {
    * How many launches were sent out, and at which step each was shortened by.
    */
   launches: (number | undefined)[];
+  /**
+   * Which clutch each launch was asked for, in order.
+   */
+  clutches: (ClutchChoice | undefined)[];
   /**
    * Whether Results would list an archive, by the filter the store was last
    * scoped with.
@@ -65,6 +69,7 @@ export const fakeRaceStore = (): FakeRaceStore => {
   const listeners = new Set<(next: RaceSetup) => void>();
   const loaded: FakeRaceStore['loaded'] = [];
   const launches: FakeRaceStore['launches'] = [];
+  const clutches: FakeRaceStore['clutches'] = [];
 
   return fake<FakeRaceStore>('race', {
     get: async () => setup,
@@ -83,6 +88,7 @@ export const fakeRaceStore = (): FakeRaceStore => {
     },
     launch: async (options) => {
       launches.push(options?.scale);
+      clutches.push(options?.clutch);
 
       return setup;
     },
@@ -113,6 +119,7 @@ export const fakeRaceStore = (): FakeRaceStore => {
     },
     loaded,
     launches,
+    clutches,
     lists: (archive) => listed?.()?.has(archive) ?? true,
   });
 };

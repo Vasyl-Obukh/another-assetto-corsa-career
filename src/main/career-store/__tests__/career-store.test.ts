@@ -3062,6 +3062,27 @@ describe('main/career-store', () => {
       expect(mailOf(store.get())?.opened).toBe(false);
     });
 
+    it('marks a mail important and back, leaving whether it is read alone', async () => {
+      const { store } = await build({ career: invited() });
+      const { opened } = mailOf(store.get()) ?? {};
+      await store.markMail({ mail: H1_INVITE, important: true });
+
+      expect(mailOf(store.get())).toMatchObject({ important: true, opened });
+
+      await store.markMail({ mail: H1_INVITE, important: false });
+
+      expect(mailOf(store.get())).not.toHaveProperty('important');
+    });
+
+    it('leaves a mail important when it is read or unread', async () => {
+      const { store } = await build({ career: invited() });
+      await store.markMail({ mail: H1_INVITE, important: true });
+      await store.markMail({ mail: H1_INVITE, opened: true });
+      await store.markMail({ mail: H1_INVITE, opened: false });
+
+      expect(mailOf(store.get())).toMatchObject({ important: true, opened: false });
+    });
+
     it('refuses a mail the inbox does not hold', async () => {
       const { store } = await build({ career: invited() });
 
@@ -3209,6 +3230,53 @@ describe('main/career-store', () => {
       const { store } = await build({ career: careerWith({}) });
 
       await expect(store.rain({ series: CUP.id, rain: false }))
+        .rejects.toMatchObject({ code: 'career.event.notEntered' });
+    });
+  });
+
+  describe('clutch', () => {
+    /**
+     * A career entered in the cup: one round raced, one part-way through, and
+     * one still to come.
+     * @returns The career
+     */
+    const entered = (): Career => careerWith({
+      entries: [makeEntry({
+        events: [
+          makeEvent('one', '2027-01-01', { status: 'raced', sessions: [record(0)] }),
+          makeEvent('two', '2027-03-07', { sessions: [record(0)] }),
+          makeEvent('three', '2027-06-06'),
+        ],
+      })],
+    });
+
+    it('keeps the choice for the season, and drops it to follow the car again', async () => {
+      const { store } = await build({ career: entered() });
+      await store.clutch({ series: CUP.id, clutch: 'pedals' });
+      expect(entryOf(store.get()).clutch).toBe('pedals');
+
+      await store.clutch({ series: CUP.id, clutch: null });
+      expect(entryOf(store.get())).not.toHaveProperty('clutch');
+    });
+
+    it('keeps the choice for one round, one already begun included', async () => {
+      const { store } = await build({ career: entered() });
+      await store.clutch({ series: CUP.id, round: 'two', clutch: 'wheel' });
+
+      expect(entryOf(store.get()).events.map((one) => one.clutch)).toEqual([undefined, 'wheel', undefined]);
+    });
+
+    it('refuses a round already raced', async () => {
+      const { store } = await build({ career: entered() });
+
+      await expect(store.clutch({ series: CUP.id, round: 'one', clutch: 'wheel' }))
+        .rejects.toMatchObject({ code: 'career.event.closed' });
+    });
+
+    it('refuses a championship the career is not in', async () => {
+      const { store } = await build({ career: careerWith({}) });
+
+      await expect(store.clutch({ series: CUP.id, clutch: 'wheel' }))
         .rejects.toMatchObject({ code: 'career.event.notEntered' });
     });
   });
@@ -3842,6 +3910,22 @@ describe('main/career-store', () => {
       });
     });
 
+    it('says which clutch the round asks for and what it follows, until it has been raced', async () => {
+      const career = careerWith({
+        entries: [makeEntry({
+          clutch: 'wheel',
+          events: [
+            makeEvent('one', '2027-01-01', { status: 'raced', sessions: [record(0)] }),
+            makeEvent('two', '2027-03-07', { clutch: 'auto' }),
+          ],
+        })],
+      });
+      const { store } = await build({ career });
+
+      expect((await store.event({ series: CUP.id, round: 'two' })).clutch).toEqual({ own: 'auto', season: 'wheel' });
+      expect((await store.event({ series: CUP.id, round: 'one' })).clutch).toBeNull();
+    });
+
     it('stops the say on rain changing once a session of the round has run', async () => {
       const career = careerWith({
         entries: [makeEntry({ events: [makeEvent('one', '2027-03-07', { sessions: [record(0)] })] })],
@@ -4130,6 +4214,16 @@ describe('main/career-store', () => {
 
       expect(race.loaded.map((one) => one.definition.id)).toEqual(['test-cup/one']);
       expect(race.launches).toEqual([2]);
+    });
+
+    it("asks for the round's clutch, over the season's", async () => {
+      const career = careerWith({
+        entries: [makeEntry({ clutch: 'wheel', events: [makeEvent('one', '2027-01-01', { clutch: 'pedals' })] })],
+      });
+      const { store, race } = await build({ career });
+      await store.launch({ series: CUP.id, round: 'one' });
+
+      expect(race.clutches).toEqual(['pedals']);
     });
 
     it('charges a fee and a rent less what sponsors take off, each line saying who took what', async () => {

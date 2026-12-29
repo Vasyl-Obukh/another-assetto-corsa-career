@@ -80,6 +80,7 @@ export const inboxItems = (career: Career): InboxItem[] => career.inbox
  * @returns True when the folder lists it
  */
 export const inFolder = (item: InboxItem, folder: InboxFolder): boolean => {
+  if (folder === 'important') return item.mail.important === true;
   if (folder === 'unread') return !item.mail.opened;
   if (folder === 'awaiting') return item.status === 'awaiting';
   if (folder === 'sponsor') return item.mail.kind === 'sponsor' || item.mail.kind === 'sponsorNews';

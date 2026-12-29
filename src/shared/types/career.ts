@@ -12,6 +12,7 @@
 // own field, standings and review, entered separately. So "season end" still
 // means one date, while a short championship comes round again within it.
 
+import type { ClutchChoice, EventClutch } from './clutch.ts';
 import type { Contract } from './contract.ts';
 import type { LaunchRecord } from './event.ts';
 import type { RoundDraw, SessionForecast } from './forecast.ts';
@@ -135,6 +136,11 @@ export interface SeasonEvent {
    * to follow it. Fixed once a session of the round has run.
    */
   rain?: boolean;
+  /**
+   * Which clutch this round alone is driven with, over the edition's - absent
+   * to follow it.
+   */
+  clutch?: ClutchChoice;
 }
 
 /**
@@ -241,6 +247,11 @@ export interface SeasonEntry {
    * championship's - absent to follow it. Each round may say otherwise.
    */
   rain?: boolean;
+  /**
+   * Which clutch every round of this edition is driven with, absent for the one
+   * its car needs. Each round may say otherwise.
+   */
+  clutch?: ClutchChoice;
   /**
    * The team's contract it is raced under - absent for a championship entered
    * on the player's own.
@@ -2033,6 +2044,11 @@ export interface CareerEventView {
    * Whether it may race in the wet, and what decides that.
    */
   rain: EventRain;
+  /**
+   * Which clutch it is driven with, or null once that can no longer matter -
+   * and while the career is not entered.
+   */
+  clutch: EventClutch | null;
   /**
    * The classes it can be entered in, for a career not yet in it.
    */

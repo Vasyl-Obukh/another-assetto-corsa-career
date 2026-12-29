@@ -261,6 +261,9 @@ export type {
   WeatherSystem,
 } from './weather-plan.ts';
 
+export type {
+  ClutchBinding, ClutchBindings, ClutchChoice, ClutchInput, EventClutch, InputDevice,
+} from './clutch.ts';
 export type { CmArguments, CmFlag } from './cm-arguments.ts';
 
 export type {

@@ -1,6 +1,7 @@
 import {
   BriefcaseIcon, CarIcon, TargetIcon, TrophyIcon,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Career, TeamNotice } from '../../../../shared/types';
@@ -35,9 +36,9 @@ interface TeamNewsReaderProps {
    */
   link: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A contract's team writing as it runs: a welcome as it is signed - the car,
@@ -45,7 +46,7 @@ interface TeamNewsReaderProps {
 // On course or Short of it, and a round missed with its fine and how the
 // reserve driver did.
 export const TeamNewsReader = ({
-  career, item, run, link, onUnread,
+  career, item, run, link, tools,
 }: TeamNewsReaderProps) => {
   const { t } = useTranslation();
   const { formatDay } = useFormat();
@@ -65,8 +66,7 @@ export const TeamNewsReader = ({
       )}
       arrived={mail.arrived}
       title={newsSubject(mail, run, t) ?? ''}
-      onUnread={onUnread}
-      link={{ to: link, label: t('inbox.news.open.championship') }}
+      tools={tools}
     >
       <Sender
         from={mail.from ?? { role: 'manager', teamName: notice.teamName }}

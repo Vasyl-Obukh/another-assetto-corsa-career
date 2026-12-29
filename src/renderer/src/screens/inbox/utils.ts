@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import { INBOX_FOLDERS } from './constants.ts';
+import type { MailLink } from './types.ts';
 import type {
   Career, Debrief, MailRun, SeatOffer,
 } from '../../../../shared/types';
@@ -161,6 +162,35 @@ export const runName = (career: Career, item: InboxItem, t: TFunction): string =
   const run = item.offers[0] ?? mail.notice ?? mail.debrief ?? mail.results;
 
   return run ? offerEdition(career, run, t) : '';
+};
+
+/**
+ * The page a mail is about, as its menu offers it.
+ * @param career The career
+ * @param item The mail
+ * @param t The translator
+ * @returns The page and what opening it is called, or null for a mail about
+ * no page
+ */
+export const mailLink = (career: Career, item: InboxItem, t: TFunction): MailLink | null => {
+  const {
+    notice, debrief, results, rung, market,
+  } = item.mail;
+  const seat = item.offers[0];
+  if (seat) return { to: offerLink(career, seat), label: t('inbox.offer.reply.open') };
+  if (notice) {
+    return {
+      to: offerLink(career, notice),
+      label: t(notice.kind ? 'inbox.news.open.championship' : 'inbox.offer.reply.open'),
+    };
+  }
+  if (debrief) return { to: roundLink(career, debrief), label: t('inbox.news.open.round') };
+  if (results) return { to: reviewLink(results), label: t('inbox.news.open.review') };
+  if (rung) return { to: path.rating(), label: t('home.rating.open') };
+  if (market) return { to: path.championships(), label: t('nav.championships') };
+  const event = eventLink(career, item);
+
+  return event ? { to: event, label: t('inbox.menu.open') } : null;
 };
 
 /**

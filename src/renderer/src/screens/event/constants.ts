@@ -17,11 +17,6 @@ export const SUMMARY = -1;
 export const ABOUT = -2;
 
 /**
- * How many cars a session result's skeleton lists while the archive is read.
- */
-export const RESULT_SKELETON = 6;
-
-/**
  * The places each race's winners card lists, which a loading card shows for
  * real.
  */

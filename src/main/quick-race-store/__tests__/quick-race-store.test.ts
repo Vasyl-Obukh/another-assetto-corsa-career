@@ -135,6 +135,36 @@ describe('main/quick-race-store', () => {
     });
   });
 
+  describe('clutch', () => {
+    it('is what the next launch is asked for, and Auto until then', async () => {
+      const { store, race, quick } = await build(RACE);
+      await store.launch(quick.id);
+      await store.clutch(quick.id, 'wheel');
+      await store.launch(quick.id);
+
+      expect(race.clutches).toEqual(['auto', 'wheel']);
+    });
+
+    it('is not written down as Auto', async () => {
+      const { store, quick } = await build(RACE);
+      await store.clutch(quick.id, 'pedals');
+
+      expect((await store.clutch(quick.id, 'auto')).race).not.toHaveProperty('clutch');
+    });
+
+    // Guards a fix: the page saved the whole race instead, which dropped the
+    // result of a practice already driven.
+    it('keeps what has been driven', async () => {
+      const { store, quick, push } = await build(PRACTICE);
+      await store.launch(quick.id);
+      await push([record(1)]);
+
+      expect(await store.clutch(quick.id, 'pedals')).toMatchObject({
+        race: { clutch: 'pedals' }, lastRaced: record(1).completedAt,
+      });
+    });
+  });
+
   describe('save', () => {
     it('refuses a race that has run', async () => {
       const { store, quick, push } = await build(RACE);

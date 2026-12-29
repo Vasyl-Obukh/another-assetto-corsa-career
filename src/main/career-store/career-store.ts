@@ -206,6 +206,7 @@ import {
   classRung, isEligible, levelsAt, LOWEST_RUNG, openLevels, ratingFloor, ratingsAt,
 } from '../../shared/utils/career-eligibility/index.ts';
 import { careerDrivingAids, careerOpponents, readCareerSettings } from '../../shared/utils/career-settings/index.ts';
+import { clutchChoice, withClutch } from '../../shared/utils/clutch/index.ts';
 import { hiddenBySources } from '../../shared/utils/content-sources/index.ts';
 import {
   activeContract, coveredFee, keepStanding, offerDay, pickedOffer, roundFine, roundSalary, seatId, termination,
@@ -1330,6 +1331,19 @@ export const createCareerStore = async (
       entries: season.entries.map((one) => (one === before ? after : one)),
     };
     current = withSeason(current, next);
+  };
+
+  /**
+   * Replaces one round of a season entry, scoring nothing afresh.
+   * @param season The season the entry belongs to
+   * @param entry The entry
+   * @param before The round as it was
+   * @param after The round as it now is
+   */
+  const replaceRound = (season: CareerSeason, entry: SeasonEntry, before: SeasonEvent, after: SeasonEvent): void => {
+    replaceEntry(season, entry, {
+      ...entry, events: entry.events.map((one) => (one === before ? after : one)),
+    });
   };
 
   /**
@@ -2806,10 +2820,22 @@ export const createCareerStore = async (
       return settle();
     }),
 
-    markMail: ({ mail: id, opened }) => commit(async () => {
+    markMail: ({ mail: id, opened, important }) => commit(async () => {
       const career = await ensure();
       if (!career.inbox.some((one) => one.id === id)) throw new AppError('mail.notFound');
-      current = { ...career, inbox: career.inbox.map((one) => (one.id === id ? { ...one, opened } : one)) };
+      current = {
+        ...career,
+        inbox: career.inbox.map((one) => {
+          if (one.id !== id) return one;
+          const { important: was, ...rest } = one;
+
+          return {
+            ...rest,
+            opened: opened ?? one.opened,
+            ...(important ?? was ? { important: true as const } : {}),
+          };
+        }),
+      };
 
       return settle();
     }),
@@ -2826,10 +2852,7 @@ export const createCareerStore = async (
 
       // A round already run keeps what it raced at, which its sessions record.
       const { event } = openEvent(entry, request.round);
-      replaceEntry(season, entry, {
-        ...entry,
-        events: entry.events.map((one) => (one === event ? withStrength(one, step) : one)),
-      });
+      replaceRound(season, entry, event, withStrength(event, step));
 
       return settle();
     }),
@@ -2854,10 +2877,22 @@ export const createCareerStore = async (
       // The race store keeps an event's weather from its first session on.
       if (event.sessions.length > 0) throw new AppError('career.event.weatherSet', { round: name });
 
-      replaceEntry(season, entry, {
-        ...entry,
-        events: entry.events.map((one) => (one === event ? withRain(one, request.rain) : one)),
-      });
+      replaceRound(season, entry, event, withRain(event, request.rain));
+
+      return settle();
+    }),
+
+    clutch: (request) => commit(async () => {
+      const { season } = await seasonNow();
+      const entry = await heldEntry(season, request);
+      if (request.round === undefined) {
+        replaceEntry(season, entry, withClutch(entry, request.clutch));
+
+        return settle();
+      }
+
+      const { event } = openEvent(entry, request.round);
+      replaceRound(season, entry, event, withClutch(event, request.clutch));
 
       return settle();
     }),
@@ -3226,6 +3261,9 @@ export const createCareerStore = async (
           season: rainAllowed(championship, held?.entry),
           editable: !!held && !closed && event.status === 'scheduled' && event.sessions.length === 0,
         },
+        clutch: held && !closed && event.status === 'scheduled'
+          ? { own: held.event.clutch ?? null, season: clutchChoice(held.entry) }
+          : null,
         classes: championship.entries.map((one) => ({
           id: one.id,
           name: one.name,
@@ -3401,6 +3439,7 @@ export const createCareerStore = async (
       const launched = await race.launch({
         scale: request.scale,
         aids: careerDrivingAids(settings.get(), career.settings),
+        clutch: clutchChoice(held.entry, held.event),
       });
 
       // Kept only once the launch is away, so one that fails to start costs the

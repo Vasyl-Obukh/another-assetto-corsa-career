@@ -3,8 +3,9 @@ import {
 } from 'react';
 
 import type { QuickRaceState } from './types.ts';
-import type { QuickRace, QuickRaceView } from '../../../../shared/types';
+import type { ClutchChoice, QuickRace, QuickRaceView } from '../../../../shared/types';
 import { withStrength } from '../../../../shared/utils/ai-figure';
+import { withClutch } from '../../../../shared/utils/clutch';
 import { invoke, subscribe, toDisplayableError } from '@/lib/ipc';
 
 export type { QuickRaceState } from './types.ts';
@@ -79,19 +80,37 @@ export const useQuickRace = (id: string): QuickRaceState => {
     ).finally(() => { saving.current -= 1; });
   }, []);
 
-  const setStrength = useCallback((strength: number): Promise<void> => {
-    setView((now) => (now ? {
-      ...now, race: { ...now.race, grid: withStrength(now.race.grid ?? {}, strength === 0 ? undefined : strength) },
-    } : now));
+  /**
+   * Changes the one thing about a race under way a command of its own may:
+   * shown at once, and kept behind it.
+   * @param change What it does to the race
+   * @param command What to run
+   * @returns Resolves once it has been kept, whether or not it worked
+   */
+  const adjust = useCallback((
+    change: (race: QuickRace) => QuickRace,
+    command: () => Promise<QuickRaceView>,
+  ): Promise<void> => {
+    setView((now) => (now ? { ...now, race: change(now.race) } : now));
     latest.current += 1;
     const asked = latest.current;
     saving.current += 1;
 
-    return invoke('quick:strength', { id, strength }).then(
+    return command().then(
       (next) => { if (asked === latest.current) { setView(next); setError(null); } },
       (thrown: unknown) => { if (asked === latest.current) { setError(toDisplayableError(thrown)); load(); } },
     ).finally(() => { saving.current -= 1; });
-  }, [id, load]);
+  }, [load]);
+
+  const setStrength = useCallback((strength: number): Promise<void> => adjust(
+    (race) => ({ ...race, grid: withStrength(race.grid ?? {}, strength === 0 ? undefined : strength) }),
+    () => invoke('quick:strength', { id, strength }),
+  ), [adjust, id]);
+
+  const setClutch = useCallback((clutch: ClutchChoice): Promise<void> => adjust(
+    (race) => withClutch(race, clutch),
+    () => invoke('quick:clutch', { id, clutch }),
+  ), [adjust, id]);
 
   return {
     view,
@@ -104,5 +123,6 @@ export const useQuickRace = (id: string): QuickRaceState => {
     cancel: () => run(() => invoke('race:cancel', undefined)),
     restart: () => run(() => invoke('quick:restart', { id })),
     setStrength,
+    setClutch,
   };
 };

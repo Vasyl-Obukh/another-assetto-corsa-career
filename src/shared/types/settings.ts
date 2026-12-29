@@ -1,6 +1,7 @@
 // App settings, as persisted to settings.json in the user data folder.
 
 import type { UserPrices } from './car-prices.ts';
+import type { ClutchBindings } from './clutch.ts';
 import type { DLCPack, ModDistributor, ModMaker } from './content.ts';
 import type { PathOverrides } from './paths.ts';
 import type { Assists } from './race.ts';
@@ -219,6 +220,12 @@ export interface Settings {
    * names one of these keeps it.
    */
   drivingAids: DrivingAids;
+  /**
+   * The clutch on the pedals and the one on the wheel. With both bound, a race
+   * is driven with whichever it asks for; with either missing, with whatever
+   * Content Manager has.
+   */
+  clutch: ClutchBindings;
   /**
    * How strong and how aggressive the AI are, before a championship, a class,
    * a round or a driver moves them.

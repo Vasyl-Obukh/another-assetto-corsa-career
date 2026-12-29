@@ -28,6 +28,7 @@ import type {
 } from '../../types/index.ts';
 import { aiFigure } from '../ai-figure/index.ts';
 import { isCarPrice } from '../car-prices/index.ts';
+import { readClutchBindings } from '../clutch/index.ts';
 import { isRecord, memberOf, stringEnumValues } from '../coerce/index.ts';
 import { isNationCode } from '../nations/index.ts';
 
@@ -326,6 +327,7 @@ export const readSettings = (raw: unknown, defaults: Settings = DEFAULT_SETTINGS
     ...(driverName ? { driverName } : {}),
     ...(driverNation && isNationCode(driverNation) ? { driverNation } : {}),
     drivingAids: readDrivingAids(raw.drivingAids),
+    clutch: readClutchBindings(raw.clutch),
     opponents: readOpponents(raw.opponents),
     addedContent: readAddedContent(raw.addedContent),
     carPrices: readCarPrices(raw.carPrices),

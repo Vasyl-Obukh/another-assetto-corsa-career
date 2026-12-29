@@ -431,6 +431,15 @@
   --sale-solid: oklch(0.66 0.17 45);
   --sale-solid-foreground: oklch(0.99 0.01 45);
 
+  /* Which clutch a race is driven with: the pedals on 45 and the wheel on 195,
+     the sale tag's hue and the modified origin's. A sale shows on nothing the
+     Clutch card or Settings does; a customised championship's page may show its
+     Modified badge, up in the summary and never beside a clutch. */
+  --clutch-pedals: oklch(0.93 0.05 45);
+  --clutch-pedals-foreground: oklch(0.43 0.11 42);
+  --clutch-wheel: oklch(0.925 0.05 195);
+  --clutch-wheel-foreground: oklch(0.38 0.07 200);
+
   /* Where the price of a car the user added comes from, shown in Your content
      alone. A price of their own wears the custom origin's 340, the colour a
      spec of theirs already does there, so "yours" reads one way across
@@ -459,6 +468,13 @@
   --mail-accepted-foreground: oklch(0.4 0.1 155);
   --mail-declined: oklch(0.925 0.03 232);
   --mail-declined-foreground: oklch(0.4 0.05 235);
+
+  /* The flag on a mail the player marked important, and at a low alpha the
+     wash its row wears in the list. A filled glyph rather than a chip, so a
+     saturated mid-tone. Red at 27, shared with destructive on purpose: a red
+     flag is something still to act on, and the inbox's list has no
+     destructive control. */
+  --mail-important: oklch(0.6 0.2 27);
 
   /* What is laid over a photograph - the fade under a card's name, the
      backing behind a livery count or a circuit's outline - and the text on it.
@@ -654,6 +670,10 @@
   --paint-foreground: oklch(0.985 0.005 295);
   --sell: oklch(0.66 0.14 64);
   --sell-foreground: oklch(0.18 0.03 60);
+  --clutch-pedals: oklch(0.34 0.06 45);
+  --clutch-pedals-foreground: oklch(0.87 0.09 50);
+  --clutch-wheel: oklch(0.33 0.05 195);
+  --clutch-wheel-foreground: oklch(0.87 0.08 195);
   --sale: oklch(0.34 0.07 45);
   --sale-foreground: oklch(0.87 0.1 50);
   --sale-solid: oklch(0.7 0.16 48);
@@ -667,6 +687,7 @@
   --mail-accepted-foreground: oklch(0.86 0.1 155);
   --mail-declined: oklch(0.33 0.035 232);
   --mail-declined-foreground: oklch(0.86 0.045 232);
+  --mail-important: oklch(0.66 0.19 25);
   --curve-power: oklch(0.7 0.16 262);
   --curve-torque: oklch(0.76 0.13 50);
 
@@ -834,6 +855,10 @@
   --color-paint-foreground: var(--paint-foreground);
   --color-sell: var(--sell);
   --color-sell-foreground: var(--sell-foreground);
+  --color-clutch-pedals: var(--clutch-pedals);
+  --color-clutch-pedals-foreground: var(--clutch-pedals-foreground);
+  --color-clutch-wheel: var(--clutch-wheel);
+  --color-clutch-wheel-foreground: var(--clutch-wheel-foreground);
   --color-sale: var(--sale);
   --color-sale-foreground: var(--sale-foreground);
   --color-sale-solid: var(--sale-solid);
@@ -846,6 +871,7 @@
   --color-mail-accepted-foreground: var(--mail-accepted-foreground);
   --color-mail-declined: var(--mail-declined);
   --color-mail-declined-foreground: var(--mail-declined-foreground);
+  --color-mail-important: var(--mail-important);
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
   --color-curve-power: var(--curve-power);

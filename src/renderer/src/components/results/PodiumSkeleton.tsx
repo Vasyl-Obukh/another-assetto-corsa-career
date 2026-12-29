@@ -1,6 +1,7 @@
-import { PODIUM_PLACES } from './constants.ts';
+import { PODIUM_PLACES, PODIUM_STEP } from './constants.ts';
 import { ResultCell } from './ResultCell.tsx';
 import { Shimmer } from '../Shimmer.tsx';
+import { cn } from '@/lib/utils.ts';
 
 /**
  * A race's podium while its result is read: the three cards with their places
@@ -8,8 +9,8 @@ import { Shimmer } from '../Shimmer.tsx';
  */
 export const PodiumSkeleton = () => (
   <div className="grid gap-3 sm:grid-cols-3">
-    {PODIUM_PLACES.map((place) => (
-      <div key={place} className="relative overflow-hidden rounded-lg border bg-card">
+    {PODIUM_PLACES.map((place, index) => (
+      <div key={place} className={cn('relative overflow-hidden rounded-lg border bg-card', PODIUM_STEP[index])}>
         <div className="relative aspect-[16/7]">
           <Shimmer deep className="absolute inset-0 rounded-none" />
           <ResultCell position={place} scored prefixed className="absolute top-2 left-2" />

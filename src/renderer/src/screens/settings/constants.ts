@@ -11,6 +11,7 @@ import type {
 } from './types.ts';
 import { DRIVING_AID_FLAGS } from '../../../../shared/constants';
 import type { DrivingAidFlag, HistoricFrequency } from '../../../../shared/types';
+import { PedalsIcon } from '@/components';
 import { path } from '@/lib/routes';
 
 /**
@@ -62,6 +63,7 @@ export const GENERAL_SECTIONS: readonly SectionLink[] = [
   { id: 'appearance', label: 'settings.appearance', icon: MonitorIcon },
   { id: 'driver', label: 'settings.driver', icon: UserIcon },
   { id: 'aids', label: 'settings.drivingAids', icon: GaugeIcon },
+  { id: 'clutch', label: 'clutch.title', icon: PedalsIcon },
   { id: 'opponents', label: 'settings.opponents', icon: BotIcon },
   { id: 'weather', label: 'settings.weather', icon: CloudIcon },
   { id: 'saves', label: 'settings.saves', icon: SaveIcon },

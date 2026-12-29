@@ -13,6 +13,7 @@ import type {
   CareerState,
   ChampionshipPreview,
   ChampionshipResults,
+  ClutchChoice,
   ContractTerms,
   LoadedSave,
   MailAnswer,
@@ -109,6 +110,28 @@ export interface RainRequest {
    * Whether rain is allowed, or null to follow what is above it.
    */
   rain: boolean | null;
+}
+
+/**
+ * Which clutch an edition or one round of it is driven with.
+ */
+export interface ClutchRequest {
+  /**
+   * The championship's id.
+   */
+  series: string;
+  /**
+   * Which edition, when the championship runs more than one a year.
+   */
+  edition?: number;
+  /**
+   * The round it is for, or omitted for every round of the edition.
+   */
+  round?: string;
+  /**
+   * The choice, or null to follow what is above it.
+   */
+  clutch: ClutchChoice | null;
 }
 
 /**
@@ -546,12 +569,13 @@ export interface CareerStore {
    */
   endSponsor(deal: string): Promise<Career>;
   /**
-   * Marks a mail opened, or unread again.
-   * @param request Which mail, and whether it is opened
+   * Marks a mail opened or unread again, important or not.
+   * @param request Which mail, whether it is opened and whether it is
+   * important - either left out stays as it is
    * @returns The career
    * @throws When there is no such mail
    */
-  markMail(request: { mail: string; opened: boolean }): Promise<Career>;
+  markMail(request: { mail: string; opened?: boolean; important?: boolean }): Promise<Career>;
   /**
    * Marks every mail in the inbox opened, whatever season it came in.
    * @returns The career - the same one when nothing was unread
@@ -578,6 +602,17 @@ export interface CareerStore {
    * @throws When the edition is not entered, or a session of the round has run
    */
   rain(request: RainRequest): Promise<Career>;
+  /**
+   * Says which clutch an edition the career is in is driven with: every round
+   * of it, or the one round named. Read at every launch, so it reaches the next
+   * session.
+   * @param request Which championship and edition - the one being raced when
+   * it names none - which round, if only one, and the choice, null to follow
+   * what is above it
+   * @returns The career
+   * @throws When the edition is not entered, or the round has been run
+   */
+  clutch(request: ClutchRequest): Promise<Career>;
   /**
    * Moves the clock forward, stopping at the first enrolled event on the way
    * - or, once the player has confirmed what it costs, all the way. A move past

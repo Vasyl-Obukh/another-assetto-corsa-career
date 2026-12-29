@@ -1,12 +1,5 @@
-import { ExternalLinkIcon, MailIcon, MoreVerticalIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 
-import { Button } from '@/components/ui/button.tsx';
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu.tsx';
 import { useFormat } from '@/i18n';
 
 interface MailFrameProps {
@@ -23,22 +16,9 @@ interface MailFrameProps {
    */
   title: string;
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
-  /**
-   * The page it is about, offered in its menu.
-   */
-  link?: {
-    /**
-     * The URL.
-     */
-    to: string;
-    /**
-     * What opening it is called.
-     */
-    label: string;
-  };
+  tools: ReactNode;
   /**
    * The mail itself.
    */
@@ -46,14 +26,12 @@ interface MailFrameProps {
 }
 
 // A mail that wants no answer, opened beside the list: its chips, the day it
-// came and its menu, its subject, then whatever it says. With no answer there
+// came, its flag and its menu, its subject, then whatever it says. With no answer there
 // is no reply bar - the one action is the menu's.
 export const MailFrame = ({
-  chips, arrived, title, onUnread, link, children,
+  chips, arrived, title, tools, children,
 }: MailFrameProps) => {
-  const { t } = useTranslation();
   const { formatDay } = useFormat();
-  const navigate = useNavigate();
 
   return (
     <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card">
@@ -62,25 +40,7 @@ export const MailFrame = ({
           <div className="flex flex-wrap items-center gap-2">
             {chips}
             <span className="ml-auto text-xs text-muted-foreground">{formatDay(arrived)}</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={t('inbox.menu.label')}>
-                  <MoreVerticalIcon />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onUnread}>
-                  <MailIcon />
-                  {t('inbox.menu.unread')}
-                </DropdownMenuItem>
-                {link ? (
-                  <DropdownMenuItem onSelect={() => { void navigate(link.to); }}>
-                    <ExternalLinkIcon />
-                    {link.label}
-                  </DropdownMenuItem>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {tools}
           </div>
 
           <div className="flex w-full max-w-3xl flex-col gap-5">

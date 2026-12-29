@@ -25,6 +25,9 @@ import type {
   SkippedRound,
   WrittenBackup,
 } from './career.ts';
+import type {
+  ClutchBinding, ClutchChoice, ClutchInput, InputDevice,
+} from './clutch.ts';
 import type { CmArguments, CmFlag } from './cm-arguments.ts';
 import type {
   CarFacets, CarQuery, Page, TrackFacets, TrackQuery,
@@ -218,6 +221,28 @@ export interface IpcContract {
    * that may still change once a session has run, reaching the sessions after.
    */
   'quick:strength': { req: { id: string; strength: number }; res: QuickRaceView };
+  /**
+   * Say which clutch a race event is driven with, which may change between its
+   * sessions as its strength may.
+   */
+  'quick:clutch': { req: { id: string; clutch: ClutchChoice }; res: QuickRaceView };
+  /**
+   * Start reading the connected wheel and pedals, afresh when already reading.
+   * What they say arrives as clutch:inputs pushes.
+   */
+  'clutch:watch': { req: void; res: null };
+  /**
+   * Stop reading them.
+   */
+  'clutch:unwatch': { req: void; res: null };
+  /**
+   * The clutch the player has bound in Content Manager.
+   */
+  'clutch:bound': { req: void; res: ClutchBinding };
+  /**
+   * Which clutch a car needs, or null when its data does not say.
+   */
+  'clutch:forCar': { req: { car: string }; res: ClutchInput | null };
   /**
    * Every championship the app knows, each with whether it can be raced.
    *
@@ -562,9 +587,10 @@ export interface IpcContract {
    */
   'career:endSponsor': { req: { deal: string }; res: Career };
   /**
-   * Mark a mail opened, or unread again.
+   * Mark a mail opened or unread again, important or not. What the request
+   * leaves out stays as it is.
    */
-  'career:markMail': { req: { mail: string; opened: boolean }; res: Career };
+  'career:markMail': { req: { mail: string; opened?: boolean; important?: boolean }; res: Career };
   /**
    * Mark every mail in the inbox opened.
    */
@@ -585,6 +611,15 @@ export interface IpcContract {
    */
   'career:rain': {
     req: { series: string; edition?: number; round?: string; rain: boolean | null };
+    res: Career;
+  };
+  /**
+   * Say which clutch an edition the career is in is driven with - every round
+   * of it, or the one round named - or null to follow what is above it.
+   * Reaches the next session launched.
+   */
+  'career:clutch': {
+    req: { series: string; edition?: number; round?: string; clutch: ClutchChoice | null };
     res: Career;
   };
   /**
@@ -738,6 +773,10 @@ export interface IpcEvents {
    * Carries every one of them, which is what quick:list answers.
    */
   'quick:changed': QuickRaceView[];
+  /**
+   * An axis of a connected device moved, while they are being read.
+   */
+  'clutch:inputs': InputDevice[];
   /**
    * The championship library changed, because a command wrote or deleted one of
    * the user's files.

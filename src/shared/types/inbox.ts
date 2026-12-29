@@ -632,6 +632,10 @@ export interface Mail {
    */
   opened: boolean;
   /**
+   * Set while the player has it marked important.
+   */
+  important?: true;
+  /**
    * The last day it can be answered, as an ISO date - an invitation's race
    * day, a seat offer's fortnight. Absent on a mail that wants no answer.
    */

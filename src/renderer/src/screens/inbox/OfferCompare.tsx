@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button.tsx';
 import { useFormat } from '@/i18n';
 import { CONTRACT_ACCENT, INVITATION_ACCENT, TRADE_BUTTON } from '@/lib/accents';
 import { bonusLine } from '@/lib/inbox';
+import { path } from '@/lib/routes';
 import { cn } from '@/lib/utils.ts';
 
 interface OfferCompareProps {
@@ -261,7 +262,11 @@ export const OfferCompare = ({
             isSigned(offer) && COMPARE_COLUMN.signedHead,
           )}
         >
-          <span className="relative aspect-[16/9] w-full overflow-hidden rounded-md bg-muted">
+          <Link
+            to={path.car({ id: offer.car.model })}
+            title={t('trade.openCar')}
+            className="relative block aspect-[16/9] w-full overflow-hidden rounded-md bg-muted hover-outline"
+          >
             <ContentImage
               sources={carPictureSources(offer.car.model, offer.car.skin)}
               alt={carName(offer.car.model)}
@@ -272,7 +277,7 @@ export const OfferCompare = ({
                 </span>
               )}
             />
-          </span>
+          </Link>
           <span className="flex flex-wrap items-center gap-1">
             <BudgetBadge budget={offer.budget} />
             {offer.renews ? (
@@ -291,7 +296,12 @@ export const OfferCompare = ({
             <span className="truncate">{offer.teamName}</span>
             {offer.nation ? <NationFlag code={offer.nation} /> : null}
           </span>
-          <span className="truncate text-xs text-muted-foreground">{carName(offer.car.model)}</span>
+          <Link
+            to={path.car({ id: offer.car.model })}
+            className="self-start max-w-full truncate text-xs text-muted-foreground hover:text-foreground hover:underline"
+          >
+            {carName(offer.car.model)}
+          </Link>
         </div>
       ))}
       {own ? (

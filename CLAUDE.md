@@ -161,6 +161,7 @@ Rules that live here:
 | `paths/`, `home-region/` | Probing CM, the AC root and Documents; the Windows country for default units |
 | `race-ini/`, `ini/`, `launch/` | `race.ini`, AC's INI flavour, the CM URI and assists serialization |
 | `results/` | Watching, stable-reading and summarising `race_out.json` |
+| `car-gearbox/`, `clutch-binding/`, `input-devices/` | Whether a car takes a shifter, the clutch in `controls.ini` swapped and put back, and the connected devices' axes |
 | `event/` | Lowering an event into launches and carrying grids across them. A pure reducer |
 | `series/`, `series-file/` | Validating, reading and writing, and lowering a championship |
 | `series-library/`, `historic-library/` | Shipped championships and historic events - TypeScript under `shipped/`, one per file - merged with the user's JSON |
@@ -206,6 +207,7 @@ Rules that live here:
 | `series-store/` | The championship library in memory; a second instance serves historic events over `historic:*` |
 | `class-store/` | The user's layer over the class catalogue, `car-classes.json` |
 | `content-store/` | The scan, cached to `%APPDATA%`, watched and revalidated |
+| `input-watch/` | The wheel and pedals, read only while Settings shows them |
 | `settings-store/`, `theme/`, `window/` | Settings, the resolved theme, the window |
 | `save-files/`, `zip-archive/` | A slot's saves - `quicksave`, `autosave-<n>`, a UUID per named save - and career backups |
 | `content-protocol/` | `accontent://`: preview images and nation flags out of the AC install |
@@ -420,7 +422,8 @@ origin 340. Shared on purpose: the climate chips (70, 108, 150, 232 at half
 chroma), class slots (195, 18, 340, 128), save kinds (340, 18, 232), storm 300
 and snow 210, contracts 295, sponsor 350 and partner 200, renewal 250, debrief
 175, championship result 110, and the invitation states on 80, 155, 232 and the
-missed rose.
+missed rose, and the clutch pair on the sale tag's 45 (pedals) and modified's 195
+(wheel).
 
 Light mode: the page is a cool grey and a card is white.
 
@@ -489,6 +492,15 @@ Measured unless marked otherwise.
   rate is `FuelConsumption`. A wrong key fails silently, so the assists tests
   pin both. Sending assists rewrites the user's `cfg/assists.ini` and never puts
   it back.
+
+- **The clutch is swapped in `cfg/controls.ini` for one launch** and put back
+  when it ends, or at the next start (`race/clutch.json` holds the player's own).
+  `AXLE` counts in DirectInput's order, which WebHID does not follow, so devices
+  are read through a PowerShell DirectInput reader. A Content Manager already
+  open reloads the file in just under a second, hence the wait before a launch.
+  CM's own per-car controls preset replaces the whole file, our clutch included.
+- **A car takes a shifter when `drivetrain.ini` says `SUPPORTS_SHIFTER=1`**,
+  plain or packed in `data.acd`. Lever sequentials say 0, as paddles do.
 
 **Results**
 

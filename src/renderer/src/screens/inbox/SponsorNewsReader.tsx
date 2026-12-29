@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ClimbRises } from './ClimbRises.tsx';
@@ -22,16 +23,16 @@ interface SponsorNewsReaderProps {
    */
   item: InboxItem & { mail: { sponsorNews: SponsorNews } };
   /**
-   * Called to mark it unread again.
+   * Its flag and its menu.
    */
-  onUnread: () => void;
+  tools: ReactNode;
 }
 
 // A sponsor saying a deal's year ran out with its goal missed - what the goal
 // asked, how far the player got and what the deal paid - that its goal is met,
 // with the car it brought, or that it has climbed with the player, each figure
 // saying what it paid. It wants no answer.
-export const SponsorNewsReader = ({ career, item, onUnread }: SponsorNewsReaderProps) => {
+export const SponsorNewsReader = ({ career, item, tools }: SponsorNewsReaderProps) => {
   const { t } = useTranslation();
   const { formatMoney } = useFormat();
   const { mail } = item;
@@ -48,7 +49,7 @@ export const SponsorNewsReader = ({ career, item, onUnread }: SponsorNewsReaderP
       chips={<Badge className={SPONSOR_ACCENT[news.slot]}>{t('inbox.kind.sponsorNews')}</Badge>}
       arrived={mail.arrived}
       title={sponsorNewsSubject(news, t)}
-      onUnread={onUnread}
+      tools={tools}
     >
       <div className="flex items-center gap-3">
         <SponsorMark sponsor={news.sponsor} slot={news.slot} />

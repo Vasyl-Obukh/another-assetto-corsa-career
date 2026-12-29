@@ -6,6 +6,7 @@ import { createClassStore } from './class-store/index.ts';
 import { registerContentScheme, serveContent } from './content-protocol/index.ts';
 import { MIN_REVALIDATE_MS } from './content-store/constants.ts';
 import { createContentStore } from './content-store/index.ts';
+import { createInputWatch } from './input-watch/index.ts';
 import { registerHandlers, send } from './ipc/index.ts';
 import { createQuickRaceStore } from './quick-race-store/index.ts';
 import { createRaceStore } from './race-store/index.ts';
@@ -85,7 +86,8 @@ if (!app.requestSingleInstanceLock()) {
       flush: flushAll,
     });
 
-    registerHandlers(settings, content, race, series, historic, classes, career, quick, updater);
+    const inputs = createInputWatch();
+    registerHandlers(settings, content, race, series, historic, classes, career, quick, updater, inputs);
     serveContent(() => content.contentDir());
 
     const preload = path.join(import.meta.dirname, '../preload/preload.cjs');
@@ -165,6 +167,10 @@ if (!app.requestSingleInstanceLock()) {
       refreshLibraries();
     });
 
+    inputs.onChange((devices) => {
+      if (mainWindow) send(mainWindow, 'clutch:inputs', devices);
+    });
+
     quick.onChange((next) => {
       if (mainWindow) send(mainWindow, 'quick:changed', next);
     });
@@ -197,6 +203,7 @@ if (!app.requestSingleInstanceLock()) {
       if (flushed) return;
       event.preventDefault();
       content.dispose();
+      inputs.stop();
       void flushAll().then(() => {
         flushed = true;
         app.quit();

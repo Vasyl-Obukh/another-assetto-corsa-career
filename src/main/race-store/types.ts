@@ -1,6 +1,7 @@
 import type { LaunchResult } from '../../core/season-scoring/index.ts';
 import type {
-  AcPaths, DrivingAids, LatestResults, LaunchRecord, RaceDefinition, RaceSetup, ResultRecord, WeatherFxState,
+  AcPaths, ClutchBinding, ClutchChoice, DrivingAids, LatestResults, LaunchRecord, RaceDefinition, RaceSetup,
+  ResultRecord, WeatherFxState,
 } from '../../shared/types/index.ts';
 
 /**
@@ -75,7 +76,7 @@ export interface RaceStore {
   /**
    * Points the store at an install, or at nothing when the paths are unresolved.
    * While nothing is launching, takes back out any weather plan a launch the
-   * app was closed during left installed.
+   * app was closed during left installed, and puts the player's own clutch back.
    * @param paths Every resolved Assetto Corsa path, or null when they are not
    */
   use(paths: AcPaths | null): void;
@@ -84,6 +85,13 @@ export interface RaceStore {
    * @returns The whole setup, ready to render
    */
   get(): Promise<RaceSetup>;
+  /**
+   * The clutch the player has bound in Content Manager, even while one of ours
+   * stands in its place for a race.
+   * @returns The clutch
+   * @throws AppError when none is bound, or no install is known
+   */
+  boundClutch(): Promise<ClutchBinding>;
   /**
    * Says whose results the store reads and archives from now on, and who owns
    * an event put in the slot.
@@ -121,11 +129,12 @@ export interface RaceStore {
    * @param options.scale The factor its race is shortened by, one or absent
    * for the full race
    * @param options.aids The driving aids it runs with, the app's when absent
+   * @param options.clutch Which clutch it is driven with, Auto when absent
    * @returns The setup, with a launch now in flight
    * @throws AppError when one is already in flight, the race is not runnable,
    * or the next launch cannot be shortened by that much
    */
-  launch(options?: { scale?: number; aids?: DrivingAids }): Promise<RaceSetup>;
+  launch(options?: { scale?: number; aids?: DrivingAids; clutch?: ClutchChoice }): Promise<RaceSetup>;
   /**
    * Stops waiting for a result, without advancing the event.
    * @returns The setup, back to idle

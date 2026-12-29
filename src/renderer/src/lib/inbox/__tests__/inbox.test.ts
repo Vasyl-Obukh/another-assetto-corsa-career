@@ -368,6 +368,13 @@ describe('renderer/lib/inbox/inbox', () => {
       expect(inFolder(read, 'unread')).toBe(false);
     });
 
+    it('lists only what is marked important under Important, read or not', () => {
+      const flagged = inboxItem(career([]), mail({ opened: true, important: true }));
+
+      expect(inFolder(flagged, 'important')).toBe(true);
+      expect(inFolder(unread, 'important')).toBe(false);
+    });
+
     it('lists only what still wants an answer under Awaiting reply', () => {
       expect(inFolder(unread, 'awaiting')).toBe(true);
       expect(inFolder(read, 'awaiting')).toBe(false);

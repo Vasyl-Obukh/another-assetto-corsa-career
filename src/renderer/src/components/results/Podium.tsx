@@ -1,11 +1,13 @@
 import { CarIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { PODIUM_PLACES, PODIUM_STEP } from './constants.ts';
 import { DriverName } from './DriverName.tsx';
 import { ResultCell } from './ResultCell.tsx';
 import { formatGap, formatLapTime } from '../../../../shared/utils/lap-time';
 import { carPictureSources, ContentImage } from '../content-image/index.ts';
 import type { ClassifiedRow } from '@/lib/classification';
+import { cn } from '@/lib/utils.ts';
 
 interface PodiumProps {
   /**
@@ -19,11 +21,6 @@ interface PodiumProps {
 }
 
 /**
- * How many places a podium shows.
- */
-const PLACES = 3;
-
-/**
  * The top three of a session, each with the livery they raced in - the
  * picture a results page opens on.
  */
@@ -32,8 +29,8 @@ export const Podium = ({ rows, playerName }: PodiumProps) => {
 
   return (
     <div className="grid gap-3 sm:grid-cols-3">
-      {rows.slice(0, PLACES).map((row) => (
-        <div key={row.key} className="relative overflow-hidden rounded-lg border bg-card">
+      {rows.slice(0, PODIUM_PLACES.length).map((row, index) => (
+        <div key={row.key} className={cn('relative overflow-hidden rounded-lg border bg-card', PODIUM_STEP[index])}>
           <div className="relative aspect-[16/7] bg-muted">
             <ContentImage
               sources={row.car ? carPictureSources(row.car.model, row.car.skin) : []}

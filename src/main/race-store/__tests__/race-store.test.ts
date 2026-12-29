@@ -6,17 +6,20 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 
+import { CONTROLS, wheelClutch } from '../../../core/clutch-binding/__tests__/fixtures.ts';
+import { launchUri } from '../../../core/launch/index.ts';
 import { makeContent, makeRace } from '../../../core/race-ini/__tests__/fixtures.ts';
 import { waitForResults } from '../../../core/results/index.ts';
 import { purePlanFile } from '../../../core/weather-plan/index.ts';
 import type {
-  AcPaths, EventState, LaunchRecord, SessionDefinition,
+  AcPaths, ClutchChoice, EventState, LaunchRecord, SessionDefinition,
 } from '../../../shared/types/index.ts';
 import { fakeContentStore, fakeSettingsStore } from '../../__tests__/fakes/index.ts';
 import { createRaceStore } from '../race-store.ts';
 import type { RaceStore } from '../race-store.ts';
 
 jest.mock('node:fs/promises');
+jest.mock('node:timers/promises', () => ({ setTimeout: jest.fn(async () => {}) }));
 jest.mock('../../../core/launch/index.ts', () => ({
   ...jest.requireActual<object>('../../../core/launch/index.ts'), launchUri: jest.fn(async () => {}),
 }));
@@ -233,6 +236,149 @@ describe('main/race-store', () => {
 
       expect((await store.get()).status).toMatchObject({ phase: 'idle', left: false, failure: null });
       expect(store.slot()?.completed).toHaveLength(1);
+    });
+  });
+
+  describe('the clutch of a launch', () => {
+    const CONTROLS_FILE = path.join(PATHS.cfg, 'controls.ini');
+    const KEPT = path.join(RACE, 'clutch.json');
+    const GEARBOX = path.join(PATHS.content, 'cars', 'test_car', 'data', 'drivetrain.ini');
+    const PEDALS = wheelClutch({
+      instance: '{BBBB}', product: '{BB00}', device: 'Pedals', axle: 7,
+    });
+    const disk = new Map<string, string>();
+    // Files that answer as locked, for as long as they are listed.
+    const locked = new Set<string>();
+    let atLaunch: string | undefined;
+
+    beforeEach(() => {
+      disk.clear();
+      locked.clear();
+      disk.set(CONTROLS_FILE, CONTROLS);
+      disk.set(GEARBOX, '[GEARBOX]\nSUPPORTS_SHIFTER=0\n');
+      jest.mocked(readFile).mockImplementation((async (file: unknown) => {
+        if (locked.has(String(file))) throw errno('EBUSY');
+        const held = disk.get(String(file));
+        if (held === undefined) throw errno('ENOENT');
+
+        return held;
+      }) as typeof readFile);
+      jest.mocked(writeFile).mockImplementation(async (file, text) => {
+        if (locked.has(String(file))) throw errno('EBUSY');
+        disk.set(String(file), String(text));
+      });
+      jest.mocked(rename).mockImplementation(async (from, to) => {
+        disk.set(String(to), disk.get(String(from)) ?? '');
+        disk.delete(String(from));
+      });
+      jest.mocked(rm).mockImplementation(async (file) => { disk.delete(String(file)); });
+      jest.mocked(launchUri).mockImplementation((async () => {
+        atLaunch = disk.get(CONTROLS_FILE);
+      }) as unknown as typeof launchUri);
+      jest.mocked(waitForResults).mockImplementation(() => new Promise(() => {}));
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    /**
+     * Builds a store with a race ready to launch.
+     * @param wheel Whether the wheel's clutch is bound as the pedals' is
+     * @returns The store
+     */
+    const ready = async (wheel = true): Promise<RaceStore> => {
+      const store = await createRaceStore('D:\\userData', fakeContentStore(makeContent()), fakeSettingsStore({
+        clutch: { pedals: PEDALS, wheel: wheel ? wheelClutch() : null },
+      }));
+      store.use(PATHS);
+      await jest.runAllTimersAsync();
+      await store.load({ ...makeRace(), sessions: [{ type: 'race', laps: 5 }] }, []);
+
+      return store;
+    };
+
+    /**
+     * Launches and calls the wait off again.
+     * @param store The store
+     * @param clutch What the race asks for
+     * @returns The controls Content Manager was launched with
+     */
+    const raced = async (store: RaceStore, clutch?: ClutchChoice): Promise<string | undefined> => {
+      await store.launch({ clutch });
+      await store.cancel();
+
+      return atLaunch;
+    };
+
+    it("binds the one the car needs, and puts the player's own back after", async () => {
+      const store = await ready();
+
+      expect(await raced(store)).toContain('AXLE=5');
+      expect(disk.get(CONTROLS_FILE)).toBe(CONTROLS);
+      expect(disk.has(KEPT)).toBe(false);
+
+      disk.set(GEARBOX, '[GEARBOX]\nSUPPORTS_SHIFTER=1\n');
+      expect(await raced(store, 'auto')).toContain('AXLE=7');
+    });
+
+    it('binds the one asked for whatever the car needs', async () => {
+      expect(await raced(await ready(), 'pedals')).toContain('AXLE=7');
+    });
+
+    it("leaves the player's own for a car it cannot tell of, or with one bound alone", async () => {
+      expect(await raced(await ready(false), 'pedals')).toBe(CONTROLS);
+
+      disk.delete(GEARBOX);
+      expect(await raced(await ready())).toBe(CONTROLS);
+    });
+
+    it("puts the player's own back at the next start, after closing during a race", async () => {
+      await (await ready()).launch();
+      expect(disk.get(CONTROLS_FILE)).toContain('AXLE=5');
+      await ready();
+
+      expect(disk.get(CONTROLS_FILE)).toBe(CONTROLS);
+    });
+
+    // Guards a fix: the swap went ahead with nothing kept to put back.
+    it("launches with the player's own when it could not be kept", async () => {
+      const store = await ready();
+      locked.add(`${KEPT}.tmp`);
+
+      expect(await raced(store)).toBe(CONTROLS);
+    });
+
+    // Guards two fixes: the kept clutch was thrown away when the file was
+    // locked, or replaced by ours at the next launch.
+    it("keeps the player's own through a failure to put it back", async () => {
+      const store = await ready();
+      await store.launch();
+      locked.add(CONTROLS_FILE);
+      await store.cancel();
+      const kept = disk.get(KEPT);
+      expect(kept).toContain('"AXLE": "2"');
+      await raced(store, 'pedals');
+      expect(disk.get(KEPT)).toBe(kept);
+
+      locked.clear();
+      await raced(store, 'pedals');
+      expect(disk.get(CONTROLS_FILE)).toBe(CONTROLS);
+    });
+
+    it("answers the player's own as bound in Content Manager, ours in its place or not", async () => {
+      const store = await ready();
+      const own = await store.boundClutch();
+      expect(own).toMatchObject({ device: 'Pedals', axle: 2 });
+      await store.launch();
+
+      expect(await store.boundClutch()).toEqual(own);
+    });
+
+    it('refuses to answer with none bound, or no install known', async () => {
+      const store = await ready();
+      disk.delete(CONTROLS_FILE);
+      await expect(store.boundClutch()).rejects.toMatchObject({ code: 'clutch.notBound' });
+
+      store.use(null);
+      await expect(store.boundClutch()).rejects.toMatchObject({ code: 'paths.unresolved' });
     });
   });
 

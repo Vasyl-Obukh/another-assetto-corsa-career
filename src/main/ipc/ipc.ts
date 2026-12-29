@@ -7,13 +7,16 @@ import { app, dialog, shell } from 'electron';
 import {
   exportFrom, focusedWindow, handle, importInto,
 } from './utils.ts';
+import { takesShifter } from '../../core/car-gearbox/index.ts';
 import { readCmArguments, setCmArgument } from '../../core/cm-arguments/index.ts';
 import { probePaths } from '../../core/paths/index.ts';
 import type { PathsReport } from '../../shared/types/index.ts';
+import { clutchForCar } from '../../shared/utils/clutch/index.ts';
 import { recommendedStates } from '../../shared/utils/recommended-tracks/index.ts';
 import type { CareerStore } from '../career-store/index.ts';
 import type { ClassStore } from '../class-store/index.ts';
 import type { ContentStore } from '../content-store/index.ts';
+import type { InputWatch } from '../input-watch/index.ts';
 import type { QuickRaceStore } from '../quick-race-store/index.ts';
 import type { RaceStore } from '../race-store/index.ts';
 import type { SeriesStore } from '../series-store/index.ts';
@@ -36,6 +39,8 @@ export { send } from './utils.ts';
  * @param classes The store handlers read and write the user's class layer through
  * @param career The store handlers read and command the career through
  * @param quick The store handlers keep and run race events of the player's own through
+ * @param updater What handlers look for and install updates through
+ * @param inputs The watch handlers read the connected wheel and pedals through
  */
 export const registerHandlers = (
   settings: SettingsStore,
@@ -47,6 +52,7 @@ export const registerHandlers = (
   career: CareerStore,
   quick: QuickRaceStore,
   updater: Updater,
+  inputs: InputWatch,
 ): void => {
   const probe = async (): Promise<PathsReport> => {
     const report = await probePaths(settings.get().paths);
@@ -112,6 +118,24 @@ export const registerHandlers = (
   handle('quick:launch', async ({ id }) => quick.launch(id));
   handle('quick:restart', async ({ id }) => quick.restart(id));
   handle('quick:strength', async ({ id, strength }) => quick.strength(id, strength));
+  handle('quick:clutch', async ({ id, clutch }) => quick.clutch(id, clutch));
+
+  handle('clutch:watch', async () => {
+    inputs.start();
+
+    return null;
+  });
+  handle('clutch:unwatch', async () => {
+    inputs.stop();
+
+    return null;
+  });
+  handle('clutch:bound', async () => race.boundClutch());
+  handle('clutch:forCar', async ({ car }) => {
+    const dir = content.contentDir();
+
+    return dir ? clutchForCar(await takesShifter(dir, car)) : null;
+  });
 
   handle('series:list', async () => series.list());
   handle('series:get', async ({ id }) => series.get(id));
@@ -227,6 +251,7 @@ export const registerHandlers = (
   handle('career:markAllRead', async () => career.markAllRead());
   handle('career:strength', async (request) => career.strength(request));
   handle('career:rain', async (request) => career.rain(request));
+  handle('career:clutch', async (request) => career.clutch(request));
   handle('career:advance', async ({ date, skip }) => career.advanceTo(date, skip));
   handle('career:skips', async ({ date }) => career.skips(date));
   handle('career:roundCosts', async () => career.roundCosts());

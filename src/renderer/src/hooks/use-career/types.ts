@@ -1,4 +1,6 @@
-import type { Career, CareerCalendar, SkippedRound } from '../../../../shared/types';
+import type {
+  Career, CareerCalendar, ClutchChoice, SkippedRound,
+} from '../../../../shared/types';
 import type { toDisplayableError } from '@/lib/ipc';
 
 /**
@@ -75,6 +77,14 @@ export interface CareerState {
    * @returns Resolves once it has been kept
    */
   setRain: (series: string, edition: number, rain: boolean | null) => Promise<void>;
+  /**
+   * Says which clutch every round of an edition the career is in is driven with.
+   * @param series Which championship
+   * @param edition Which of the season's editions of it
+   * @param clutch The choice, or null for the one its car needs
+   * @returns Resolves once it has been kept
+   */
+  setClutch: (series: string, edition: number, clutch: ClutchChoice | null) => Promise<void>;
   /**
    * Moves the clock forward.
    * @param date The ISO date to advance towards

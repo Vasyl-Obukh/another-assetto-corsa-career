@@ -49,6 +49,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
     'Only the last stretch of a weather plan may run until the session ends: '
     + 'stretch {{index}} states no length.',
 
+  'clutch.notBound': 'Content Manager has no clutch bound.',
+
   'cm.arguments.unknownFlag': '{{flag}} is not a Content Manager flag this app sets.',
   'cm.arguments.noDataDir':
     'Cannot find Content Manager\'s data folder: LOCALAPPDATA is not set.',

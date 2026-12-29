@@ -6,10 +6,15 @@
 // minutes or hours later, so the wait is detached and reaches the renderer as a
 // push.
 
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  mkdir, readdir, readFile, rm, writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
+  CLUTCH_FILE,
+  CLUTCH_SETTLE_MS,
   DEFAULT_DEFINITION,
   DEFAULT_PLAN_HOUR,
   DRAFT_FILE,
@@ -26,8 +31,11 @@ import {
 } from './constants.ts';
 import type { CspSetup, RaceStore } from './types.ts';
 import {
-  isArchiveName, progressOf, readJson, readRecord, sameEvent, withLayout, writeJson,
+  isArchiveName, progressOf, readJson, readRecord, sameEvent, saveJson, withLayout, writeJson,
 } from './utils.ts';
+import { takesShifter } from '../../core/car-gearbox/index.ts';
+import { applyClutch, boundClutch, restoreClutch } from '../../core/clutch-binding/index.ts';
+import type { ClutchSwap } from '../../core/clutch-binding/index.ts';
 import {
   advanceEvent,
   assertStateMatches,
@@ -49,6 +57,7 @@ import { AppError, isAppError } from '../../shared/errors/index.ts';
 import type { AppErrorInfo } from '../../shared/errors/index.ts';
 import type {
   AcPaths,
+  ClutchChoice,
   DrivingAids,
   EventPlan,
   EventState,
@@ -59,6 +68,7 @@ import type {
   ResultRecord,
   Track,
 } from '../../shared/types/index.ts';
+import { clutchForCar, clutchReady } from '../../shared/utils/clutch/index.ts';
 import { defined } from '../../shared/utils/defined/index.ts';
 import { parseClock } from '../../shared/utils/road-temperature/index.ts';
 import {
@@ -93,6 +103,7 @@ export const createRaceStore = async (
   const stateFile = path.join(dir, STATE_FILE);
   const ownerFile = path.join(dir, OWNER_FILE);
   const iniFile = path.join(dir, OUT_DIR, RACE_INI_FILE);
+  const clutchFile = path.join(dir, CLUTCH_FILE);
   const ownResults = path.join(dir, RESULTS_DIR);
   // Results go to the open career's folder, else to the store's own, which
   // race events of the player's own share.
@@ -358,6 +369,65 @@ export const createRaceStore = async (
   };
 
   /**
+   * Puts the player's own clutch back in place of ours, if ours is there.
+   * @param cfgDir The folder their controls are in
+   * @returns Resolves once done
+   * @throws When it could not be, with theirs still kept for the next try
+   */
+  const putClutchBack = async (cfgDir: string): Promise<void> => {
+    const swap = await readJson<ClutchSwap>(clutchFile);
+    if (!swap) return;
+
+    await restoreClutch(cfgDir, swap);
+    await rm(clutchFile, { force: true });
+  };
+
+  /**
+   * Puts the player's own clutch back where nothing waits on it.
+   * @param cfgDir The folder their controls are in
+   * @returns Resolves once done; a failure is logged and tried again next time
+   */
+  const restoreControls = async (cfgDir: string): Promise<void> => {
+    try {
+      await putClutchBack(cfgDir);
+    } catch (error) {
+      console.warn('Could not put the clutch back.', error);
+    }
+  };
+
+  /**
+   * Binds the clutch a launch is driven with, in place of the player's own.
+   *
+   * Never stops a launch: one whose clutch could not be bound is driven with
+   * whichever is there.
+   * @param at Where everything is
+   * @param model The car driven
+   * @param choice What the race asks for
+   * @returns Resolves once Content Manager can be handed the race
+   */
+  const bindClutch = async (at: AcPaths, model: string, choice: ClutchChoice): Promise<void> => {
+    const { clutch } = settings.get();
+    if (!clutchReady(clutch)) return;
+
+    try {
+      const input = choice === 'auto' ? clutchForCar(await takesShifter(at.content, model)) : choice;
+      const binding = input && clutch[input];
+      if (!binding) return;
+
+      // Were ours still there, it would be kept below as though it were theirs.
+      await putClutchBack(at.cfg);
+      const changed = await applyClutch(at.cfg, binding, async (swap) => {
+        await mkdir(dir, { recursive: true });
+        await saveJson(clutchFile, swap);
+      });
+      // One already open would otherwise write its own copy back over it.
+      if (changed) await delay(CLUTCH_SETTLE_MS);
+    } catch (error) {
+      console.warn('Could not bind the clutch.', error);
+    }
+  };
+
+  /**
    * Ends the launch in flight and tells everyone.
    * @param failure Why it ended badly, or null when it did not
    * @param left Whether the game was closed before the session was over
@@ -365,8 +435,8 @@ export const createRaceStore = async (
    */
   const settle = async (failure: AppErrorInfo | null, left = false): Promise<void> => {
     // Every ending goes through here, so this is where the planner's own
-    // settings are given back.
-    if (paths) await restorePlanners(paths.acRoot);
+    // settings and the player's own clutch are given back.
+    if (paths) await Promise.all([restorePlanners(paths.acRoot), restoreControls(paths.cfg)]);
 
     watching = null;
     status = {
@@ -487,11 +557,22 @@ export const createRaceStore = async (
       // whenever the user changes an override.
       csp = null;
       // A launch the app was closed during never settled, so its plan may still
-      // be installed.
-      if (next && status.phase === 'idle') void restorePlanners(next.acRoot);
+      // be installed and its clutch still bound.
+      if (next && status.phase === 'idle') {
+        void restorePlanners(next.acRoot);
+        void restoreControls(next.cfg);
+      }
     },
 
     get: describe,
+
+    async boundClutch() {
+      if (!paths) throw new AppError('paths.unresolved');
+      const bound = await boundClutch(paths.cfg, await readJson<ClutchSwap>(clutchFile));
+      if (!bound) throw new AppError('clutch.notBound');
+
+      return bound;
+    },
 
     scope(next, results, lists) {
       if (status.phase !== 'idle') throw new AppError('run.inFlight');
@@ -579,6 +660,8 @@ export const createRaceStore = async (
         left: false,
       };
       await emit();
+
+      await bindClutch(paths, launched.playerCar.model, options.clutch ?? 'auto');
 
       // Anything written at or before this point is a previous session's result.
       const since = Date.now();

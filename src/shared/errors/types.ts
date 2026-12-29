@@ -35,6 +35,7 @@ export type ErrorCode =
   | 'weatherPlan.planner.notInstalled'
   | 'weatherPlan.plan.openEndedStep'
   // src/core/cm-arguments
+  | 'clutch.notBound'
   | 'cm.arguments.unknownFlag'
   | 'cm.arguments.noDataDir'
   // src/core/event
